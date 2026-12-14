@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1080 720" role="img" aria-label="Editorial photograph placeholder">
+  <rect width="1080" height="720" fill="#e4e1db"/>
+  <path d="M0 520 300 280 560 490 780 220 1080 490" fill="none" stroke="#c0b7ad" stroke-width="2"/>
+  <circle cx="300" cy="220" r="44" fill="none" stroke="#c0b7ad" stroke-width="2"/>
+  <rect x="240" y="548" width="600" height="80" fill="#e4e1db"/>
+  <text x="540" y="597" text-anchor="middle" fill="#6a534a" font-family="Arial,sans-serif" font-size="28" letter-spacing="3">PHOTOGRAPH PENDING</text>
+</svg>

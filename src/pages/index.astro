@@ -1,0 +1,89 @@
+---
+import WorldMap from '../components/WorldMap.astro';
+import ChapterCard from '../components/ChapterCard.astro';
+import { chapters } from '../data/chapters';
+import '../styles/global.css';
+const asset = (path: string) => `${import.meta.env.BASE_URL.replace(/\/$/, '')}/${path}`;
+---
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="description" content="Crisis Group’s Ten Conflicts to Watch in 2027. Explore ten conflict chapters on a double-hemisphere map." />
+    <meta name="theme-color" content="#eeede9" />
+    <meta name="robots" content="noindex, nofollow" />
+    <title>10 Conflicts to Watch in 2027 | Crisis Group</title>
+    <link rel="icon" href={asset('favicon.ico')} />
+    <link rel="stylesheet" href="https://use.typekit.net/qjg7opo.css" />
+  </head>
+  <body>
+    <a class="skip-link" href="#sudan">Skip to the chapters</a>
+    <header class="hero" id="top">
+      <img class="hero__map" src={asset('images/hemispheres.png')} alt="" aria-hidden="true" width="1080" height="1080" />
+      <div class="hero__topline" aria-hidden="true">
+        <p class="eyebrow">A world in focus <span>2027</span></p>
+      </div>
+      <div class="hero__copy">
+        <div class="hero__heading">
+          <h1>10 Conflicts<br />to Watch</h1>
+          <a class="brand" href="https://www.crisisgroup.org/" aria-label="International Crisis Group home">
+            <img src={asset('images/wireframe-48.jpeg')} alt="International Crisis Group" width="709" height="709" />
+          </a>
+        </div>
+        <p class="hero__standfirst">The world is in turmoil. Donald Trump’s return
+to the White House adds more unpredictability
+to an already volatile world. There are plenty of
+risks, but potentially also opportunities.</p>
+      </div>
+      <div class="hero__bottomline">
+        <a class="begin-link" href="#sudan">Scroll to explore <span aria-hidden="true" class="scroll-line"></span></a>
+        <p>International Crisis Group<br /><span>Ten Conflicts to Watch / 2027</span></p>
+      </div>
+    </header>
+    <main>
+      <section class="story" id="story" aria-label="Ten conflict chapters">
+        <div class="map-stage">
+          <div class="story-toolbar">
+            <a href="#top" class="story-wordmark">10 Conflicts to Watch <span>2027</span></a>
+            <p class="story-progress"><span id="chapter-count">01</span> <span class="muted">/ 10</span></p>
+            <details class="chapter-index">
+              <summary>Chapters <span class="menu-lines" aria-hidden="true"></span></summary>
+              <nav aria-label="Choose a chapter">
+                <ol>{chapters.map((chapter) => <li><a href={`#${chapter.id}`}>{chapter.title}</a></li>)}</ol>
+                <a class="chapter-index__credits" href="#credits">Credits and sources</a>
+              </nav>
+            </details>
+          </div>
+          <div class="map-panel"><WorldMap /></div>
+          <div class="map-caption">
+            <p><span class="legend-dot" aria-hidden="true"></span><span id="active-location">Sudan</span> <span class="location-qualifier">/ approximate location</span></p>
+            <p class="map-caption__source">Orthographic hemispheres / Natural Earth</p>
+          </div>
+          <p class="sr-only" id="chapter-status" role="status" aria-live="polite" aria-atomic="true"></p>
+        </div>
+        <div class="chapters">
+          {chapters.map((chapter, index) => <ChapterCard chapter={chapter} index={index} />)}
+        </div>
+      </section>
+    </main>
+    <footer class="credits" id="credits">
+      <div class="credits__inner">
+        <p class="credits__text">
+          <span class="credits__label"><strong>Maps</strong></span> Equal Earth projection, Mapbox.<br />
+          <span class="credits__label"><strong>Photography</strong></span> AFP
+        </p>
+        <p class="credits__text credits__spaced">
+          Research and analysis by <strong>Daniel Forti</strong>, <strong>Mariea Sekijima</strong> and <strong>Esther Mano</strong>.<br />
+          Visualisations by <strong>Claire Boccon-Gibod</strong> and <strong>Paul Franz</strong>.
+        </p>
+        <p class="credits__copyright">
+          All rights <a href="https://www.crisisgroup.org/legal/privacy-policy" target="_blank" rel="noopener noreferrer">Crisis Group</a>.
+        </p>
+      </div>
+    </footer>
+    <script>
+      import '../scripts/story';
+    </script>
+  </body>
+</html>
