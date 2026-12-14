@@ -50,7 +50,6 @@ function initializeStory() {
     const point = locatePoint(chapter.coordinates);
     paths.forEach((path) => path.classList.toggle('is-highlighted', path.dataset.countryId === chapter.countryId));
     marker!.setAttribute('transform', `translate(${point.x},${point.y})`);
-    marker!.dataset.hemisphere = String(point.hemisphere);
     marker!.dataset.chapterId = chapter.id;
     steps.forEach((step, i) => step.classList.toggle('is-active', i === chapterIndex));
     links.forEach((link) => {

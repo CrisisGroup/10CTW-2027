@@ -1,6 +1,6 @@
 # Ten Conflicts to Watch in 2027
 
-Static Crisis Group scrollytelling prototype in Astro, TypeScript, Scrollama and d3-geo. Based on the supplied **Wireframe light.pdf** and the typography and editorial conventions of `ve-designsys` and `narrative_archetype.zip`. The available narrative archive is a static minerals explainer, without an app build system; this project uses the requested Astro fallback.
+Static Crisis Group scrollytelling prototype in Astro, TypeScript, Scrollama, d3-geo and d3-geo-projection. Based on the supplied **Wireframe light.pdf** and the typography and editorial conventions of `ve-designsys` and `narrative_archetype.zip`, with a single Hammer world map. The available narrative archive is a static minerals explainer, without an app build system; this project uses the requested Astro fallback.
 
 ## Develop and build
 
@@ -36,9 +36,9 @@ The markup supports muted inline looping video over the still-image fallback. `s
 
 ## How the map works
 
-`src/lib/basemap.ts` converts the single pinned world-atlas country dataset at build time. `WorldMap.astro` emits both orthographic hemispheres into one SVG, drawing each visible country and each graticule once per hemisphere. Country fills are separate from two boundary meshes: coastlines use `#bd4f34`, including islands, while shared national boundaries use the original gray `#b6b9b1`. These line colours also apply to highlighted countries. The browser does not rebuild or reproject the paths.
+`src/lib/basemap.ts` converts the single pinned world-atlas country dataset at build time. `WorldMap.astro` draws one complete world in one SVG using `geoHammer()` from `d3-geo-projection`, with each country and graticule rendered once. Country fills are separate from two boundary meshes: coastlines use `#bd4f34`, including islands, while shared national boundaries use the original gray `#b6b9b1`. These line colours also apply to highlighted countries. The browser does not rebuild or reproject the paths. `src/pages/images/world-map.svg.ts` builds a static SVG of the same map for the decorative intro background; no runtime server is required.
 
-The projections are centred at `[-100, 0]` and `[80, 0]`, exactly 180° apart. Their rotation, scale and translation stay fixed across chapter changes. `src/lib/geo.ts` assigns each point to the closer front face. Exact seam ties belong to the first hemisphere, so the single marker is never duplicated. Countries crossing the seam can be highlighted on both sides.
+The [Hammer projection](https://github.com/d3/d3-geo-projection#geoHammer) uses its standard coefficient of 2, centred at `[0, 0]` and fitted to the SVG. Rotation, scale and translation stay fixed across chapter changes. `src/lib/geo.ts` projects every independently authored location into that same world view. Longitude is normalized to `[-180, 180)`, so exact antimeridian points use the western edge and the marker is never duplicated. D3 clips country geometry at the antimeridian while retaining one path per country.
 
 `src/scripts/story.ts` uses Scrollama entry events to apply the entire chapter state. The card and marker fade out together for 140ms, switch state, then fade in over 320ms with ease-in-out timing. Fast scrolling updates the pending destination to the latest chapter. A frame-throttled geometry reconciliation also handles skipped steps, restored positions and direct links. Resize recalculates card placement and trigger positions without changing the projection. Each desktop card's outer top-left corner is anchored exactly to its map dot's centre, with no offset or automatic flipping. This exact anchor can place part of a card beyond the viewport near the right or bottom edge. On phones, the compact map sticks above the ten cards in normal document flow. Scrolling and anchor jumps are native. Reduced motion removes transitions and applies chapter changes immediately.
 
@@ -58,7 +58,7 @@ The user approved **clearly marked draft chapters**. The supplied wireframe cont
 
 ## Map sources
 
-The implementation uses **orthographic** projections and **Natural Earth, 1:110 million**, via [world-atlas 2.0.2](https://github.com/topojson/world-atlas/tree/v2.0.2). The footer currently follows the user's supplied wording, “Equal Earth projection, Mapbox.” That credit differs from the implementation and should be reconciled before publication. Natural Earth boundaries are [public domain](https://www.naturalearthdata.com/about/terms-of-use/); world-atlas’s package license is ISC. At this scale, very small countries and disputed areas are simplified. Boundary treatment follows the source dataset.
+The implementation and footer credit the **Hammer projection** and **Natural Earth, 1:110 million**, via [world-atlas 2.0.2](https://github.com/topojson/world-atlas/tree/v2.0.2). Natural Earth boundaries are [public domain](https://www.naturalearthdata.com/about/terms-of-use/); world-atlas’s package license is ISC. At this scale, very small countries and disputed areas are simplified. Boundary treatment follows the source dataset.
 
 ## Verification
 
@@ -68,7 +68,7 @@ npm run build
 npm test
 ```
 
-Playwright uses installed Google Chrome (`channel: 'chrome'`), with desktop 1440×900 and phone 390×844 projects. Tests exercise every chapter in both directions, fast skipped chapters, direct links, reload/history, resize, keyboard navigation, reduced motion, no JavaScript, exact card-to-dot anchoring and unchanged basemap paths. Geometry tests cover both hemispheres, exact seam ties, points immediately on either side of both dividing meridians, poles and a country spanning the seam. Video tests use a tiny synthetic MP4 from `tests/fixtures/`, served through test routes; it is not deployed or presented as editorial footage. They check lazy loading, actual playback, pause/resume, reduced motion, data saving, rejected autoplay and broken-clip fallbacks. Local QA screenshots are written to ignored `.qa/`.
+Playwright uses installed Google Chrome (`channel: 'chrome'`), with desktop 1440×900 and phone 390×844 projects. Tests exercise every chapter in both directions, fast skipped chapters, direct links, reload/history, resize, keyboard navigation, reduced motion, no JavaScript, exact card-to-dot anchoring and unchanged basemap paths. Geometry tests cover all chapter locations, the standard Hammer aspect, fixed projection parameters, antimeridian wrapping, poles and the separation of coastlines from shared national borders. Video tests use a tiny synthetic MP4 from `tests/fixtures/`, served through test routes; it is not deployed or presented as editorial footage. They check lazy loading, actual playback, pause/resume, reduced motion, data saving, rejected autoplay and broken-clip fallbacks. Local QA screenshots are written to ignored `.qa/`.
 
 If Chrome is unavailable, install it or change the Playwright channel to an available browser.
 
@@ -146,7 +146,7 @@ Wait for the workflow’s **build** and **deploy** jobs to finish successfully. 
 https://YOUR-ACCOUNT.github.io/10CTW-2027/
 ```
 
-Check the intro, all ten chapters and credits at desktop and phone widths. Open `#haiti` to check the western hemisphere and `#myanmar` to check the eastern hemisphere. Confirm that images and styles load and that the card, highlighted country and dot agree when scrolling in both directions.
+Check the intro, all ten chapters and credits at desktop and phone widths. Open `#haiti` to check the western side of the map and `#myanmar` to check the eastern side. Confirm that images and styles load and that the card, highlighted country and dot agree when scrolling in both directions.
 
 The published prototype retains its draft labels and `noindex, nofollow` metadata. That metadata discourages search indexing; it does not restrict access to the deployed site. For the approved editorial launch, replace the placeholder content and remove the robots directive in `src/pages/index.astro`.
 

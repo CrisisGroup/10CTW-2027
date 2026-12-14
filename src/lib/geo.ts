@@ -1,22 +1,23 @@
-import { geoDistance, geoOrthographic } from 'd3-geo';
+import { geoHammer } from 'd3-geo-projection';
 
 export const MAP_WIDTH = 1440;
 export const MAP_HEIGHT = 760;
-export const centers: [number, number][] = [[-100, 0], [80, 0]];
 
-// Antipodal, untilted views share one great-circle seam. Never change on entry.
-export const projections = centers.map((center, index) => geoOrthographic()
-  .rotate([-center[0], -center[1], 0])
-  .translate([index === 0 ? 365 : 1075, 370])
-  .scale(342)
-  .clipAngle(90)
-  .precision(0.25));
+// One complete Hammer world view. Orientation and scale stay fixed on entry.
+export const projection = geoHammer()
+  .coefficient(2)
+  .rotate([0, 0, 0])
+  .precision(0.25)
+  .fitExtent([[24, 24], [MAP_WIDTH - 24, MAP_HEIGHT - 24]], { type: 'Sphere' });
 
 export function locatePoint(coordinates: [number, number]) {
-  const distances = centers.map((center) => geoDistance(center, coordinates));
-  // Closest front face wins; ties belong to the first face, including the seam.
-  const hemisphere = distances[0] <= distances[1] + 1e-12 ? 0 : 1;
-  const point = projections[hemisphere](coordinates);
+  const [longitude, latitude] = coordinates;
+  if (!Number.isFinite(longitude) || !Number.isFinite(latitude) || Math.abs(latitude) > 90) {
+    throw new Error('Invalid chapter coordinates.');
+  }
+  // Canonicalize the antimeridian to its western edge: one location, one dot.
+  const normalizedLongitude = ((longitude + 180) % 360 + 360) % 360 - 180;
+  const point = projection([normalizedLongitude, latitude]);
   if (!point) throw new Error('Unable to project chapter location.');
-  return { x: point[0], y: point[1], hemisphere };
+  return { x: point[0], y: point[1] };
 }

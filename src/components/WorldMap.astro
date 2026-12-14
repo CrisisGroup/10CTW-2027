@@ -1,28 +1,26 @@
 ---
-import { hemispheres } from '../lib/basemap';
+import { basemap } from '../lib/basemap';
 import { MAP_WIDTH, MAP_HEIGHT, locatePoint } from '../lib/geo';
 import { chapters } from '../data/chapters';
 const first = chapters[0];
 const marker = locatePoint(first.coordinates);
 ---
-<svg class="world-map" id="world-map" viewBox={`0 0 ${MAP_WIDTH} ${MAP_HEIGHT}`} role="img" aria-labelledby="map-title map-description">
+<svg class="world-map" id="world-map" data-projection="hammer" viewBox={`0 0 ${MAP_WIDTH} ${MAP_HEIGHT}`} role="img" aria-labelledby="map-title map-description">
   <title id="map-title">Ten conflicts, one world</title>
-  <desc id="map-description">Two fixed orthographic hemispheres. The shaded country and one rust-coloured dot follow the chapter being read. Locations are approximate.</desc>
-  {hemispheres.map((hemisphere, index) => (
-    <g class="hemisphere" data-hemisphere={index}>
-      <path class="map-ocean" d={hemisphere.sphere} />
-      {hemisphere.countries.map((country) => (
+  <desc id="map-description">A fixed Hammer world map. The shaded country and one rust-coloured dot follow the chapter being read. Locations are approximate.</desc>
+    <g class="map-world">
+      <path class="map-ocean" d={basemap.sphere} />
+      {basemap.countries.map((country) => (
         <path class:list={['map-country', { 'is-highlighted': country.id === first.countryId }]} data-country-id={country.id} d={country.d}>
           <title>{country.name}</title>
         </path>
       ))}
-      <path class="map-graticule" d={hemisphere.graticule} />
-      <path class="map-borders" d={hemisphere.borders} />
-      <path class="map-coastlines" d={hemisphere.coastlines} />
-      <path class="map-rim" d={hemisphere.sphere} />
+      <path class="map-graticule" d={basemap.graticule} />
+      <path class="map-borders" d={basemap.borders} />
+      <path class="map-coastlines" d={basemap.coastlines} />
+      <path class="map-rim" d={basemap.sphere} />
     </g>
-  ))}
-  <g id="map-marker" class="map-marker" transform={`translate(${marker.x},${marker.y})`} data-hemisphere={marker.hemisphere} data-chapter-id={first.id}>
+  <g id="map-marker" class="map-marker" transform={`translate(${marker.x},${marker.y})`} data-chapter-id={first.id}>
     <circle class="marker-halo" r="27" />
     <circle class="marker-ring" r="17" />
     <circle class="marker-dot" r="12.5" />

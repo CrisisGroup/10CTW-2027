@@ -12,11 +12,14 @@ async function expectConsistent(page: Page, chapterIndex: number) {
   await expect(page.locator('.chapter.is-active')).toHaveAttribute('id', chapter.id);
   await expect(page.locator('#map-marker')).toHaveCount(1);
   await expect(page.locator('#map-marker')).toHaveAttribute('data-chapter-id', chapter.id);
-  await expect(page.locator('#map-marker')).toHaveAttribute('data-hemisphere', String(locatePoint(chapter.coordinates).hemisphere));
+  const point = locatePoint(chapter.coordinates);
+  await expect(page.locator('#map-marker')).toHaveAttribute('transform', `translate(${point.x},${point.y})`);
+  await expect(page.locator('#world-map')).toHaveAttribute('data-projection', 'hammer');
+  await expect(page.locator('.map-world')).toHaveCount(1);
   await expect(page.locator('#chapter-count')).toHaveText(String(chapterIndex + 1).padStart(2, '0'));
   await expect(page.locator('#active-location')).toHaveText(chapter.title);
   const highlighted = await page.locator('.map-country.is-highlighted').evaluateAll((paths) => paths.map((path) => (path as SVGElement).dataset.countryId));
-  expect(highlighted.length).toBeGreaterThan(0);
+  expect(highlighted.length).toBe(1);
   expect(highlighted.every((id) => id === chapter.countryId)).toBe(true);
   await expect(page.locator(`#${chapter.id} .chapter-card`)).toBeVisible();
   if (page.viewportSize()!.width > 860) {
