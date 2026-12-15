@@ -117,7 +117,7 @@ h1 {
 .chapter-card--warm .chapter-card__eyebrow { color: #ffe2cb; }
 .chapter-card--warm .read-more { color: #fffefa; }
 .chapter-card--warm a:focus-visible { outline-color: white; }
-.credits { position: relative; width: 100%; padding: 3rem var(--gutter); background: #fff; }
+.credits { position: relative; width: 100%; padding: 3rem var(--gutter); background: #f3f3f3; }
 .credits__inner { width: min(720px, 100%); text-align: left; }
 .credits__label { margin: 0 0 .75rem; opacity: .75; font-family: var(--condensed); font-size: .95rem; letter-spacing: .14em; text-transform: uppercase; }
 .credits__text { margin: 0; opacity: .85; font-family: var(--sans); font-size: 1.2rem; letter-spacing: .02rem; line-height: 1.6; }

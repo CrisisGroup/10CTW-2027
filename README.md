@@ -54,11 +54,11 @@ The user approved **clearly marked draft chapters**. The supplied wireframe cont
 - Nine photographs are extracted from the user-supplied PDF, in its photo sequence. Alt text describes visible content without asserting unverified dates or locations. The PDF credits them collectively to **AFP**. Original captions, photographer credits and final image approval are still required.
 - The tenth draft chapter, Haiti, uses a labelled SVG photograph placeholder.
 - Ten approved video loops, matching posters and footage credits are pending. Existing wireframe photographs remain temporary posters until the video deliverables arrive.
-- Research, analysis and visualisation credits are supplied in the footer, styled to match `minerals`. The prototype is marked `noindex, nofollow`; remove that directive only for the approved publication.
+- Photography and visualisation credits are supplied in the footer, styled to match `minerals`. The prototype is marked `noindex, nofollow`; remove that directive only for the approved publication.
 
 ## Map sources
 
-The implementation and footer credit the **Hammer projection** and **Natural Earth, 1:110 million**, via [world-atlas 2.0.2](https://github.com/topojson/world-atlas/tree/v2.0.2). Natural Earth boundaries are [public domain](https://www.naturalearthdata.com/about/terms-of-use/); world-atlas’s package license is ISC. At this scale, very small countries and disputed areas are simplified. Boundary treatment follows the source dataset.
+The map uses the **Hammer projection** and **Natural Earth, 1:110 million**, via [world-atlas 2.0.2](https://github.com/topojson/world-atlas/tree/v2.0.2). The supplied footer credit reads “Mollweide projection in two hemispheres”; this wording does not describe the current single Hammer map. Natural Earth boundaries are [public domain](https://www.naturalearthdata.com/about/terms-of-use/); world-atlas’s package license is ISC. At this scale, very small countries and disputed areas are simplified. Boundary treatment follows the source dataset.
 
 ## Verification
 
