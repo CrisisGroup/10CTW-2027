@@ -1,5 +1,6 @@
 ---
 import WorldMap from '../components/WorldMap.astro';
+import HeroMap from '../components/HeroMap.astro';
 import ChapterCard from '../components/ChapterCard.astro';
 import { chapters } from '../data/chapters';
 import '../styles/global.css';
@@ -20,7 +21,7 @@ const asset = (path: string) => `${import.meta.env.BASE_URL.replace(/\/$/, '')}/
   <body>
     <a class="skip-link" href="#sudan">Skip to the chapters</a>
     <header class="hero" id="top">
-      <img class="hero__map" src={asset('images/world-map.svg')} alt="" aria-hidden="true" width="1440" height="760" />
+      <HeroMap />
       <div class="hero__topline" aria-hidden="true">
         <p class="eyebrow">A world in focus <span>2027</span></p>
       </div>

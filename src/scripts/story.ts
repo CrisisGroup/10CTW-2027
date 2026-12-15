@@ -171,7 +171,12 @@ function initializeStory() {
 
   addEventListener('scroll', queueSync, { passive: true });
   addEventListener('resize', handleResize, { passive: true });
-  addEventListener('hashchange', queueSync);
+  addEventListener('hashchange', () => {
+    // Reconcile native fragment jumps with the chapter section, whose fixed
+    // card can otherwise leave the browser aligned with the credits below it.
+    steps.find((step) => `#${step.id}` === window.location.hash)?.scrollIntoView({ behavior: 'instant' });
+    queueSync();
+  });
   addEventListener('pageshow', queueSync);
   addEventListener('load', handleResize);
   narrow.addEventListener('change', handleResize);
