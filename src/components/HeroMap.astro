@@ -3,13 +3,17 @@ import { basemap } from '../lib/basemap';
 import { MAP_WIDTH, MAP_HEIGHT } from '../lib/geo';
 import { chapters } from '../data/chapters';
 const featuredCountryIds = new Set(chapters.map((chapter) => chapter.countryId));
+const featuredCountries = basemap.countries.filter((country) => featuredCountryIds.has(country.id));
 const asset = (path: string) => `${import.meta.env.BASE_URL.replace(/\/$/, '')}/${path}`;
 ---
 <div class="hero__map" aria-hidden="true">
   <img src={asset('images/world-map.svg')} alt="" width={MAP_WIDTH} height={MAP_HEIGHT} />
   <svg class="hero__highlights" viewBox={`0 0 ${MAP_WIDTH} ${MAP_HEIGHT}`} focusable="false">
-    {basemap.countries.filter((country) => featuredCountryIds.has(country.id)).map((country) => (
-      <path class="hero-country-highlight" data-country-id={country.id} d={country.d} />
+    {featuredCountries.map((country, index) => (
+      <path class="hero-country-halo" d={country.d} style={`--country-delay: ${index * -.4}s`} />
+    ))}
+    {featuredCountries.map((country, index) => (
+      <path class="hero-country-highlight" data-country-id={country.id} d={country.d} style={`--country-delay: ${index * -.4}s`} />
     ))}
   </svg>
 </div>
