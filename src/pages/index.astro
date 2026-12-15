@@ -35,10 +35,16 @@ const asset = (path: string) => `${import.meta.env.BASE_URL.replace(/\/$/, '')}/
 to the White House adds more unpredictability
 to an already volatile world. There are plenty of
 risks, but potentially also opportunities.</p>
+        <div class="hero__metadata">
+          <p class="hero__byline">By <strong>Comfort Ero and Richard Atwood</strong></p>
+          <!-- Placeholder publication date from the editorial reference. -->
+          <p class="hero__dateline">Published 1 January, 2027</p>
+        </div>
       </div>
       <div class="hero__bottomline">
         <a class="begin-link" href="#sudan">Scroll to explore <span aria-hidden="true" class="scroll-line"></span></a>
-        <p>International Crisis Group<br /><span>Ten Conflicts to Watch / 2027</span></p>
+        <p class="hero__flourish">Preventing War. Shaping Peace.</p>
+        <p class="hero__identity">International Crisis Group</p>
       </div>
     </header>
     <main>
@@ -57,7 +63,6 @@ risks, but potentially also opportunities.</p>
           </div>
           <div class="map-panel"><WorldMap /></div>
           <div class="map-caption">
-            <p><span class="legend-dot" aria-hidden="true"></span><span id="active-location">Sudan</span> <span class="location-qualifier">/ approximate location</span></p>
             <p class="map-caption__source">Hammer projection / Natural Earth</p>
           </div>
           <p class="sr-only" id="chapter-status" role="status" aria-live="polite" aria-atomic="true"></p>

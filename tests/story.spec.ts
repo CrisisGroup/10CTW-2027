@@ -7,6 +7,25 @@ async function jumpTo(page: Page, id: string) {
   await expect(page.locator('.story')).toHaveAttribute('data-active-chapter', id);
 }
 
+async function expectCardFits(page: Page, id: string) {
+  await expect(async () => {
+    const card = await page.locator(`#${id} .chapter-card`).boundingBox();
+    const dot = await page.locator('.marker-dot').boundingBox();
+    const toolbar = await page.locator('.story-toolbar').boundingBox();
+    const caption = await page.locator('.map-caption').boundingBox();
+    const viewport = page.viewportSize()!;
+    expect(card).not.toBeNull();
+    expect(dot).not.toBeNull();
+    expect(card!.x).toBeGreaterThanOrEqual(15.5);
+    expect(card!.x + card!.width).toBeLessThanOrEqual(viewport.width - 15.5);
+    expect(card!.y).toBeGreaterThanOrEqual(toolbar!.y + toolbar!.height + 15.5);
+    expect(card!.y + card!.height).toBeLessThanOrEqual(caption!.y - 15.5);
+    const overlapsDot = card!.x < dot!.x + dot!.width && card!.x + card!.width > dot!.x
+      && card!.y < dot!.y + dot!.height && card!.y + card!.height > dot!.y;
+    expect(overlapsDot).toBe(false);
+  }).toPass({ timeout: 3000 });
+}
+
 async function expectConsistent(page: Page, chapterIndex: number) {
   const chapter = chapters[chapterIndex];
   await expect(page.locator('.chapter.is-active')).toHaveAttribute('id', chapter.id);
@@ -17,7 +36,7 @@ async function expectConsistent(page: Page, chapterIndex: number) {
   await expect(page.locator('#world-map')).toHaveAttribute('data-projection', 'hammer');
   await expect(page.locator('.map-world')).toHaveCount(1);
   await expect(page.locator('#chapter-count')).toHaveText(String(chapterIndex + 1).padStart(2, '0'));
-  await expect(page.locator('#active-location')).toHaveText(chapter.title);
+  await expect(page.locator('#chapter-status')).toContainText(chapter.title);
   const highlighted = await page.locator('.map-country.is-highlighted').evaluateAll((paths) => paths.map((path) => (path as SVGElement).dataset.countryId));
   expect(highlighted.length).toBe(1);
   expect(highlighted.every((id) => id === chapter.countryId)).toBe(true);
@@ -25,6 +44,7 @@ async function expectConsistent(page: Page, chapterIndex: number) {
   if (page.viewportSize()!.width > 860) {
     await expect(page.locator('.story')).toHaveAttribute('data-in-view', 'true');
     await expect(page.locator('.chapter-card:visible')).toHaveCount(1);
+    await expectCardFits(page, chapter.id);
   }
 }
 
@@ -34,21 +54,17 @@ test('native forward and backward scrolling keeps map, marker and card together'
   await page.goto('/');
   await expect(page.locator('html')).toHaveClass('enhanced');
   const originalPaths = await page.locator('.map-country').evaluateAll((paths) => paths.map((path) => path.getAttribute('d')));
+  const anchors = new Set<string>();
   for (const i of [...chapters.keys(), ...[...chapters.keys()].reverse()]) {
     await jumpTo(page, chapters[i].id);
     await expectConsistent(page, i);
     if (testInfo.project.name === 'desktop') {
-      const card = await page.locator(`#${chapters[i].id} .chapter-card`).boundingBox();
-      const dot = await page.locator('.marker-dot').boundingBox();
-      expect(card).not.toBeNull();
-      expect(dot).not.toBeNull();
-      const center = { x: dot!.x + dot!.width / 2, y: dot!.y + dot!.height / 2 };
-      expect(Math.abs(card!.x - center.x)).toBeLessThan(.1);
-      expect(Math.abs(card!.y - center.y)).toBeLessThan(.1);
+      anchors.add((await page.locator(`#${chapters[i].id} .chapter-card`).getAttribute('data-anchor'))!);
     }
   }
   expect(await page.locator('.map-country').evaluateAll((paths) => paths.map((path) => path.getAttribute('d')))).toEqual(originalPaths);
   expect(errors).toEqual([]);
+  if (testInfo.project.name === 'desktop') expect(anchors.size).toBeGreaterThan(1);
   await page.screenshot({ path: `.qa/${testInfo.project.name}-story.png`, fullPage: false, animations: 'disabled' });
 });
 
@@ -86,11 +102,40 @@ test('responsive resize preserves state and the phone map stays above flowing ca
     await page.setViewportSize({ width: 1024, height: 640 });
     await jumpTo(page, 'myanmar');
     await expectConsistent(page, 3);
-    const smallCard = await page.locator('#myanmar .chapter-card').boundingBox();
-    const smallDot = await page.locator('.marker-dot').boundingBox();
-    expect(Math.abs(smallCard!.x - (smallDot!.x + smallDot!.width / 2))).toBeLessThan(.1);
-    expect(Math.abs(smallCard!.y - (smallDot!.y + smallDot!.height / 2))).toBeLessThan(.1);
   }
+});
+
+test('all chapters stay inside smaller desktop windows with their dots clear', async ({ page }, testInfo) => {
+  test.skip(testInfo.project.name !== 'desktop', 'Desktop cards choose corners; phone cards stay in document flow.');
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await page.goto('/#taiwan-strait');
+  for (const viewport of [{ width: 1280, height: 720 }, { width: 1024, height: 640 }, { width: 900, height: 480 }]) {
+    await page.setViewportSize(viewport);
+    for (const [i, chapter] of chapters.entries()) {
+      await jumpTo(page, chapter.id);
+      await expectConsistent(page, i);
+    }
+    expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
+  }
+  await page.screenshot({ path: '.qa/adaptive-card-small-desktop.png', animations: 'disabled' });
+});
+
+test('growing editorial copy repositions the card and keeps its link keyboard accessible', async ({ page }, testInfo) => {
+  test.skip(testInfo.project.name !== 'desktop', 'Phone cards have no viewport height limit.');
+  await page.setViewportSize({ width: 900, height: 480 });
+  await page.goto('/#taiwan-strait');
+  await expectConsistent(page, 1);
+  const card = page.locator('#taiwan-strait .chapter-card');
+  await card.locator('.chapter-card__summary').evaluate((summary) => {
+    summary.insertAdjacentText('afterbegin', 'Additional editorial context about the chapter and its regional implications. '.repeat(12));
+  });
+  await expectCardFits(page, 'taiwan-strait');
+  await expect(card).toHaveAttribute('tabindex', '0');
+  await card.locator('.read-more').focus();
+  await expect(card.locator('.read-more')).toBeInViewport();
+  expect(await card.evaluate((element) => element.scrollTop)).toBeGreaterThan(0);
+  await expectConsistent(page, 1);
+  await page.screenshot({ path: '.qa/adaptive-card-long-copy.png', animations: 'disabled' });
 });
 
 test('reversing during a fade keeps the latest chapter and uses ease-in-out timing', async ({ page }) => {

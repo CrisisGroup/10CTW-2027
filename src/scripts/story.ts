@@ -1,6 +1,7 @@
 import scrollama from 'scrollama';
 import { chapters } from '../data/chapters';
 import { locatePoint } from '../lib/geo';
+import { placeCard } from '../lib/card-placement';
 import { createChapterMediaController } from './chapter-media';
 
 function initializeStory() {
@@ -18,8 +19,10 @@ function initializeStory() {
   const index = document.querySelector<HTMLDetailsElement>('.chapter-index');
   const links = [...document.querySelectorAll<HTMLAnchorElement>('.chapter-index nav a')];
   const counter = document.querySelector('#chapter-count')!;
-  const location = document.querySelector('#active-location')!;
   const status = document.querySelector('#chapter-status')!;
+  const toolbar = stage.querySelector<HTMLElement>('.story-toolbar')!;
+  const caption = stage.querySelector<HTMLElement>('.map-caption')!;
+  const dot = marker.querySelector<SVGCircleElement>('.marker-dot')!;
   let activeIndex = -1;
   let requestedIndex = -1;
   let chapterTransition: ReturnType<typeof setTimeout> | undefined;
@@ -32,15 +35,26 @@ function initializeStory() {
   }
 
   function positionCard(chapterIndex: number) {
-    if (narrow.matches) return;
+    if (narrow.matches || chapterIndex < 0 || story!.dataset.inView !== 'true') return;
     const point = locatePoint(chapters[chapterIndex].coordinates);
     const matrix = svg!.getScreenCTM();
     if (!matrix) return;
     const projected = new DOMPoint(point.x, point.y).matrixTransform(matrix);
     const card = steps[chapterIndex].querySelector<HTMLElement>('.chapter-card')!;
-    // The desktop card's outer top-left corner shares the marker's centre.
-    card.style.setProperty('--card-x', `${projected.x}px`);
-    card.style.setProperty('--card-y', `${projected.y}px`);
+    const bounds = {
+      left: 16,
+      right: document.documentElement.clientWidth - 16,
+      top: toolbar.getBoundingClientRect().height + 16,
+      bottom: innerHeight - caption.getBoundingClientRect().height - 16,
+    };
+    card.style.setProperty('--card-max-height', `${Math.max(1, bounds.bottom - bounds.top)}px`);
+    const clearance = Math.max(dot.getBoundingClientRect().width, dot.getBoundingClientRect().height) / 2 + 6;
+    const placement = placeCard(projected, card.getBoundingClientRect(), bounds, clearance);
+    card.dataset.anchor = placement.anchor;
+    card.style.setProperty('--card-x', `${placement.x}px`);
+    card.style.setProperty('--card-y', `${placement.y}px`);
+    // Oversized editorial copy remains reachable by keyboard on short screens.
+    card.tabIndex = card.scrollHeight > card.clientHeight ? 0 : -1;
   }
 
   // One complete, idempotent transaction for every entry, in either direction.
@@ -57,7 +71,6 @@ function initializeStory() {
       else link.removeAttribute('aria-current');
     });
     counter.textContent = String(chapterIndex + 1).padStart(2, '0');
-    location.textContent = chapter.title;
     if (activeIndex !== chapterIndex) status.textContent = `Chapter ${chapterIndex + 1} of ${chapters.length}: ${chapter.title}. Approximate location highlighted.`;
     story!.dataset.activeChapter = chapter.id;
     activeIndex = chapterIndex;
@@ -167,6 +180,10 @@ function initializeStory() {
   });
   document.fonts.ready.then(handleResize);
   new ResizeObserver(handleResize).observe(stage);
+  const cardObserver = new ResizeObserver(() => positionCard(activeIndex));
+  steps.forEach((step) => cardObserver.observe(step.querySelector('.chapter-card')!));
+  cardObserver.observe(toolbar);
+  cardObserver.observe(caption);
   index?.addEventListener('click', (event) => {
     if ((event.target as Element).closest('a')) index.open = false;
   });
