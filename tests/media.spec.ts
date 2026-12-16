@@ -12,7 +12,8 @@ async function configureClips(page: Page, broken = false) {
     let index = 0;
     const body = (await response.text()).replace(/<video\b[^>]*>/g, (tag) => {
       const current = index++;
-      return current < 2 ? tag.replace('<video', `<video data-src="${directory}__media-test/clip-${current}.mp4"`) : tag;
+      const withoutSource = tag.replace(/\sdata-src="[^"]*"/g, '');
+      return current < 2 ? withoutSource.replace('<video', `<video data-src="${directory}__media-test/clip-${current}.mp4"`) : withoutSource;
     });
     await route.fulfill({ response, body });
   });

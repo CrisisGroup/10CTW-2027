@@ -3,7 +3,7 @@ interface Size { width: number; height: number }
 interface Bounds { left: number; top: number; right: number; bottom: number }
 
 // Try all four corners, keeping the dot clear before minimizing any movement
-// needed to fit the card between the toolbar, map credit and viewport edges.
+// needed to fit the card below the toolbar and inside the viewport edges.
 export function placeCard(point: Point, size: Size, bounds: Bounds, clearance: number) {
   const clamp = (value: number, min: number, max: number) => Math.max(min, Math.min(value, max));
   const candidates = [

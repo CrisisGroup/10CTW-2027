@@ -7,11 +7,11 @@ export interface Chapter {
   readMoreUrl: string;
   image: { src: string; alt: string; credit: string };
   // Keep image as the poster/fallback. Add video when the approved MP4 arrives.
-  video?: { src: string; credit: string };
+  video?: { src: string; credit: string; sample?: boolean };
 }
 
 // Final chapter order and titles supplied by editorial. Summaries, locations,
-// article links and media remain drafts pending 2027 editorial sign-off.
+// article links and media await 2027 editorial sign-off.
 // IDs are zero-padded ISO 3166-1 numeric IDs in world-atlas@2.0.2.
 // Coordinates are independently authored editorial approximations, never centroids.
 // Links deliberately lead to existing country coverage, not invented 2027 articles.
@@ -22,7 +22,8 @@ export const chapters: Chapter[] = [
     id: 'ukraine', title: 'Ukraine and European security', countryId: '804', coordinates: [32, 49],
     summary: 'Placeholder: the war in Ukraine, the future of European security, and the difficult choices surrounding negotiations. The approved 2027 assessment will appear here.',
     readMoreUrl: 'https://www.crisisgroup.org/europe-central-asia/eastern-europe/ukraine',
-    image: { src: 'images/wireframe-16.jpeg', alt: 'Vladimir Putin and Donald Trump stand on a platform marked Alaska, with an aircraft behind them.', credit: photoCredit },
+    image: { src: 'images/client-review-sample-poster.jpg', alt: 'Sample video poster: a close-up of a pink flower bud among green leaves.', credit: 'Poster from MDN’s CC0 flower video, for client motion review.' },
+    video: { src: 'videos/client-review-sample.mp4', credit: 'Sample footage for motion review: MDN interactive examples, CC0 flower video.', sample: true },
   },
   {
     id: 'iran', title: 'Iran, Gulf and Yemen', countryId: '364', coordinates: [51.4, 35.7],

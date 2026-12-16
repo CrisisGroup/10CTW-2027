@@ -50,7 +50,7 @@ Build a short, coherent sequence from the selected clips. As a guide, use two or
 - Avoid title cards, black frames, opening/closing fades, watermarks and burned-in captions. Chapter copy and credits are handled in HTML.
 - Keep natural speed and avoid rapid cuts or flashing effects. Every shot and transition must work silently, without dialogue or audio cues.
 - Reframe each source shot within the 3:2 timeline. Do not stretch a 16:9 shot into 3:2. Keep the intended subject within the smaller card crop throughout the edit.
-- Deliver edge-to-edge rectangular video and poster files. The page adds 16-pixel rounded corners and a 6-pixel white border around the expanded desktop panel; keep that framing out of the exported assets.
+- Deliver edge-to-edge rectangular video and poster files. The page adds 16-pixel rounded corners and a 3-pixel white border around the expanded desktop panel; keep that framing out of the exported assets.
 - Normalize mixed source frame rates and colour in the editing timeline, then export the complete sequence at the delivery settings above.
 - Check compression around cuts and dissolves, as well as on faces, fine detail and fast movement. Review the final encoded MP4, including its return to the opening shot.
 
@@ -82,6 +82,8 @@ Use the chapter slug exactly. Deliver the finished MP4 and poster together, plus
 | 10 | Taiwan | `taiwan-strait` | `taiwan-strait.mp4` | `taiwan-strait-poster.jpg` |
 
 This is the final chapter order and set of display titles. Existing slugs stay stable when titles change; use the slug in `src/data/chapters.ts` for asset filenames and links. Editorial copy, locations, final article URLs and media are still pending.
+
+Ukraine currently uses a visibly labelled, neutral sample video and matching poster for client motion review. Its preview resolution is an exception for that sample; final editorial deliveries should follow the export settings above. Replace the sample with the approved `ukraine.mp4` and `ukraine-poster.jpg`, update the credit fields and remove the first chapter's `video.sample` flag when the editorial assets are ready.
 
 ## FFmpeg recipe
 

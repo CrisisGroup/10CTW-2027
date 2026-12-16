@@ -12,14 +12,13 @@ async function expectCardFits(page: Page, id: string) {
     const card = await page.locator(`#${id} .chapter-card`).boundingBox();
     const dot = await page.locator('.marker-dot').boundingBox();
     const toolbar = await page.locator('.story-toolbar').boundingBox();
-    const caption = await page.locator('.map-caption').boundingBox();
     const viewport = page.viewportSize()!;
     expect(card).not.toBeNull();
     expect(dot).not.toBeNull();
     expect(card!.x).toBeGreaterThanOrEqual(15.5);
     expect(card!.x + card!.width).toBeLessThanOrEqual(viewport.width - 15.5);
     expect(card!.y).toBeGreaterThanOrEqual(toolbar!.y + toolbar!.height + 15.5);
-    expect(card!.y + card!.height).toBeLessThanOrEqual(caption!.y - 15.5);
+    expect(card!.y + card!.height).toBeLessThanOrEqual(viewport.height - 15.5);
     const overlapsDot = card!.x < dot!.x + dot!.width && card!.x + card!.width > dot!.x
       && card!.y < dot!.y + dot!.height && card!.y + card!.height > dot!.y;
     expect(overlapsDot).toBe(false);
@@ -203,7 +202,7 @@ test('intro and credits scroll normally, assets load and layout has no overflow'
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
   await page.locator('#credits').scrollIntoViewIfNeeded();
   await expect(page.locator('.credits__text').first()).toBeInViewport();
-  await expect(page.locator('.credits__text').first()).toContainText('Maps Mollweide projection in two hemispheres.');
+  await expect(page.locator('.credits__text').first()).toContainText('Maps Hammer projection. Boundary data: Natural Earth (1:110 million), via world-atlas.');
   await expect(page.locator('.credits__spaced')).toContainText('Visualisations by Claire Boccon-Gibod and Paul Franz.');
   await expect(page.locator('.credits__copyright')).toHaveText('All rights Crisis Group.');
   if (testInfo.project.name === 'desktop') await expect(page.locator('.chapter.is-active .chapter-card')).toBeHidden();

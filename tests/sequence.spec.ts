@@ -17,7 +17,7 @@ async function expectSceneFits(page: Page, id: string) {
         media: step.querySelector('.chapter-figure')!.getBoundingClientRect().toJSON(),
         dot: document.querySelector('.marker-dot')!.getBoundingClientRect().toJSON(),
         top: document.querySelector('.story-toolbar')!.getBoundingClientRect().bottom + 15,
-        bottom: document.querySelector('.map-caption')!.getBoundingClientRect().top - 15,
+        bottom: innerHeight - 15,
         side: step.dataset.mediaSide,
       };
     }, id);

@@ -24,7 +24,6 @@ function initializeStory() {
   const counter = document.querySelector('#chapter-count')!;
   const status = document.querySelector('#chapter-status')!;
   const toolbar = stage.querySelector<HTMLElement>('.story-toolbar')!;
-  const caption = stage.querySelector<HTMLElement>('.map-caption')!;
   const dot = marker.querySelector<SVGCircleElement>('.marker-dot')!;
   let activeIndex = -1;
   let requestedIndex = -1;
@@ -55,7 +54,7 @@ function initializeStory() {
       left: 16,
       right: document.documentElement.clientWidth - 16,
       top: toolbar.getBoundingClientRect().height + 16,
-      bottom: innerHeight - caption.getBoundingClientRect().height - 16,
+      bottom: innerHeight - 16,
     };
     card.style.setProperty('--card-max-height', `${Math.max(1, bounds.bottom - bounds.top)}px`);
     const clearance = Math.max(dot.getBoundingClientRect().width, dot.getBoundingClientRect().height) / 2 + 6;
@@ -73,7 +72,7 @@ function initializeStory() {
         left: inset,
         right: document.documentElement.clientWidth - inset,
         top: toolbar.getBoundingClientRect().height + inset,
-        bottom: innerHeight - caption.getBoundingClientRect().height - inset,
+        bottom: innerHeight - inset,
       };
       const cardBox = card.getBoundingClientRect();
       const onLeft = cardBox.x + cardBox.width / 2 > innerWidth / 2;
@@ -300,7 +299,6 @@ function initializeStory() {
   const cardObserver = new ResizeObserver(() => { if (figureMove?.playState !== 'running') positionCard(activeIndex); });
   steps.forEach((step) => cardObserver.observe(step.querySelector('.chapter-card')!));
   cardObserver.observe(toolbar);
-  cardObserver.observe(caption);
   index?.addEventListener('click', (event) => {
     if ((event.target as Element).closest('a')) index.open = false;
   });

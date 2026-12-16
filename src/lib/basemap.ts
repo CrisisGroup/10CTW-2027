@@ -8,7 +8,14 @@ import { projection } from './geo';
 const topology = world as unknown as Topology<{ countries: GeometryCollection }>;
 export const countries = feature(topology, topology.objects.countries) as FeatureCollection<Geometry, { name: string }>;
 export const coastlines = mesh(topology, topology.objects.countries, (a, b) => a === b);
-export const borders = mesh(topology, topology.objects.countries, (a, b) => a !== b);
+
+// Omit only the Somalia/Somaliland divider in both the story and intro maps.
+// Somaliland has no country ID in this dataset, so identify it by source name.
+const somalia = world.objects.countries.geometries.find((country) => country.id === '706');
+const somaliland = world.objects.countries.geometries.find((country) => country.properties.name === 'Somaliland');
+export const borders = mesh(topology, topology.objects.countries, (a, b) => a !== b
+  && !(a === somalia && b === somaliland)
+  && !(a === somaliland && b === somalia));
 
 // This runs at build time. The browser only changes classes and one marker.
 const path = geoPath(projection);
