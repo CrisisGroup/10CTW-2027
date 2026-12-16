@@ -20,7 +20,7 @@ The development URL is `http://127.0.0.1:4321/`. `dist/` is a complete static si
 
 All ten ordered chapters live in `src/data/chapters.ts`. Each has the requested `id`, `title`, `countryId`, `coordinates`, `summary`, `readMoreUrl`, and `image` (source, alt text and credit).
 
-- `id` is the permanent HTML anchor, for example `#myanmar`.
+- `id` is the permanent HTML anchor, for example `#ethiopia-eritrea`. Existing IDs stay stable when display titles change.
 - `countryId` is a zero-padded ISO numeric ID from **world-atlas 2.0.2**, not a country name. Examples: Sudan `729`, Taiwan `158`, Palestine `275`, Afghanistan `004`, Haiti `332`.
 - `coordinates` is an independently authored `[longitude, latitude]` pair, an approximate editorial location. It is never computed from country geometry.
 - Image paths are relative to `public/`. Keep original descriptions and credits with their images.
@@ -30,7 +30,7 @@ The intro and final credits are in `src/pages/index.astro`; the chapter componen
 
 ## Chapter videos
 
-Give editors the [video delivery spec](docs/VIDEO_DELIVERY_SPEC.md), which includes export settings, filenames, size budgets, a tested FFmpeg recipe and integration instructions. The target is a silent 6–10 second, 960 × 640 MP4/H.264 loop, ideally 0.5–1.25 MB and no larger than 2 MB, plus a matching poster.
+Give editors the [video delivery spec](docs/VIDEO_DELIVERY_SPEC.md), which includes export settings, guidance for edits combining multiple source clips, filenames, size budgets, an FFmpeg recipe and integration instructions. Deliver one finished silent MP4/H.264 edit per chapter, plus a matching poster and credits for all source shots. The target is 1440 × 960, 6–10 seconds for the complete sequence, ideally 1–2.5 MB and no larger than 3 MB. That single file serves the compact card and the expanded desktop video panel, which is up to 720 CSS pixels wide. Mobile retains its existing embedded videos and scrolling layout.
 
 The markup supports muted inline looping video over the still-image fallback. `src/scripts/chapter-media.ts` loads only the active, visible card's clip, pauses offscreen or inactive clips, pauses on page hiding and provides Play/Pause controls. Reduced-motion or data-saving preferences default to posters and require an explicit play choice. Errors and blocked autoplay preserve the poster; no JavaScript leaves all images and text readable. No editorial clips have been supplied yet, so all ten chapters currently show stills. Add actual files to `public/videos/` and the optional `video` entry in the chapter data to enable each one.
 
@@ -40,7 +40,9 @@ The markup supports muted inline looping video over the still-image fallback. `s
 
 The [Hammer projection](https://github.com/d3/d3-geo-projection#geoHammer) uses its standard coefficient of 2, centred at `[0, 0]` and fitted to the SVG. Rotation, scale and translation stay fixed across chapter changes. `src/lib/geo.ts` projects every independently authored location into that same world view. Longitude is normalized to `[-180, 180)`, so exact antimeridian points use the western edge and the marker is never duplicated. D3 clips country geometry at the antimeridian while retaining one path per country.
 
-`src/scripts/story.ts` uses Scrollama entry events to apply the entire chapter state. The card and marker fade out together for 140ms, switch state, then fade in over 320ms with ease-in-out timing. Fast scrolling updates the pending destination to the latest chapter. A frame-throttled geometry reconciliation also handles skipped steps, restored positions and direct links. Resize recalculates card placement and trigger positions without changing the projection. `src/lib/card-placement.ts` automatically chooses a desktop card corner using its actual rendered size and the space around the dot, leaving six pixels beyond the dot's edge. If no corner fits, the card slides within 16-pixel margins between the toolbar and map credit while keeping the dot clear. Placement updates when fonts, content or viewport dimensions change. Cards taller than the available area scroll internally and can receive keyboard focus; phone cards and printed chapters remain in normal document flow. On phones, the compact map sticks above the ten cards. Page scrolling and anchor jumps are native. Reduced motion removes transitions and applies chapter changes immediately.
+`src/scripts/story.ts` uses Scrollama entry events to apply the entire chapter and viewing phase. Desktop chapters have two held views: the card with embedded video, then the same video pulled into a larger panel opposite the text. The third scroll crosses into the next chapter, fading the outgoing card, video and marker out for 140ms before the next chapter fades in over 320ms. The pull-out and return use a 650ms easing animation without replacing or restarting the video element. Fast scrolling updates the pending destination to the latest chapter and phase. A frame-throttled geometry reconciliation also handles skipped steps, restored positions and direct links. Resize recalculates placement and trigger positions without changing the projection. `src/lib/card-placement.ts` automatically chooses a desktop card corner using its actual rendered size and the space around the dot, leaving six pixels beyond the dot's edge. If no corner fits, the card slides within 16-pixel margins between the toolbar and map credit while keeping the dot clear. The expanded video fits the opposite side of the viewport and keeps its 3:2 picture visible. Placement updates when fonts, content or viewport dimensions change. Cards taller than the available area scroll internally and can receive keyboard focus. On phones, the original compact map sticks above the ten normally flowing cards, with no additional scroll phases or video pull-out. Page scrolling and anchor jumps are native. Reduced motion removes transitions and applies chapter and layout changes immediately.
+
+The expanded video has 16-pixel rounded corners and a 6-pixel white border. Its screen inset grows from 16 to 80 pixels when both viewport width and height allow it, keeping tighter spacing in smaller windows.
 
 Without JavaScript, the pre-rendered map and all ten HTML chapter cards, images and links remain available. The first country is highlighted on the static map. Print styles show all chapters.
 
@@ -48,13 +50,13 @@ Without JavaScript, the pre-rendered map and all ten HTML chapter cards, images 
 
 The user approved **clearly marked draft chapters**. The supplied wireframe contains nine photo cards, each labelled “Sudan” with the same unrelated Ukraine paragraph. It does not establish an approved chapter list or usable chapter summaries.
 
-- All ten chapter selections, order, titles, summaries and approximate coordinates need 2027 editorial approval.
+- Chapter order and display titles are final as supplied by editorial. Summaries and approximate coordinates still need 2027 editorial approval.
 - Introductory copy should be reviewed for the 2027 edition.
 - “Read more →” links are existing-topic destinations, pending the final ten full-article URLs.
-- Nine photographs are extracted from the user-supplied PDF, in its photo sequence. Alt text describes visible content without asserting unverified dates or locations. The PDF credits them collectively to **AFP**. Original captions, photographer credits and final image approval are still required.
-- The tenth draft chapter, Haiti, uses a labelled SVG photograph placeholder.
+- Nine photographs were extracted from the user-supplied PDF; eight are currently used as temporary chapter posters. Alt text describes visible content without asserting unverified dates or locations. The PDF credits them collectively to **AFP**. Original captions, photographer credits and final image approval are still required.
+- Haiti and Ethiopia-Eritrea use labelled SVG photograph placeholders.
 - Ten approved video loops, matching posters and footage credits are pending. Existing wireframe photographs remain temporary posters until the video deliverables arrive.
-- Photography and visualisation credits are supplied in the footer, styled to match `minerals`. The prototype is marked `noindex, nofollow`; remove that directive only for the approved publication.
+- Photography and visualisation credits are supplied in the footer, styled to match `minerals`. Per-chapter cutlines are temporarily hidden with the `hidden` attribute on `figcaption`; their credit data is retained while footer-only attribution is confirmed. Remove that attribute to restore the cutlines. The prototype is marked `noindex, nofollow`; remove that directive only for the approved publication.
 
 ## Map sources
 
@@ -99,7 +101,7 @@ npm.cmd run test:subpath
 npm.cmd run preview
 ```
 
-Open `http://127.0.0.1:4321/10CTW-2027/`. Check the photographs, country highlighting, marker and chapter links at desktop and phone widths. Also open a direct link such as `http://127.0.0.1:4321/10CTW-2027/#myanmar`.
+Open `http://127.0.0.1:4321/10CTW-2027/`. Check the photographs, country highlighting, marker and chapter links at desktop and phone widths. Also open a direct link such as `http://127.0.0.1:4321/10CTW-2027/#ethiopia-eritrea`.
 
 `npm.cmd test` uses installed Google Chrome. Stop the preview with **Ctrl+C**. To return to the default root-path build afterward:
 
@@ -146,7 +148,7 @@ Wait for the workflow’s **build** and **deploy** jobs to finish successfully. 
 https://YOUR-ACCOUNT.github.io/10CTW-2027/
 ```
 
-Check the intro, all ten chapters and credits at desktop and phone widths. Open `#haiti` to check the western side of the map and `#myanmar` to check the eastern side. Confirm that images and styles load and that the card, highlighted country and dot agree when scrolling in both directions.
+Check the intro, all ten chapters and credits at desktop and phone widths. Open `#haiti` to check the western side of the map and `#taiwan-strait` to check the eastern side. Confirm that images and styles load and that the card, highlighted country and dot agree when scrolling in both directions.
 
 The published prototype retains its draft labels and `noindex, nofollow` metadata. That metadata discourages search indexing; it does not restrict access to the deployed site. For the approved editorial launch, replace the placeholder content and remove the robots directive in `src/pages/index.astro`.
 

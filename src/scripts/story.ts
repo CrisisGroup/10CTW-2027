@@ -4,12 +4,15 @@ import { locatePoint } from '../lib/geo';
 import { placeCard } from '../lib/card-placement';
 import { createChapterMediaController } from './chapter-media';
 
+type Phase = 'card' | 'expanded';
+
 function initializeStory() {
   const story = document.querySelector<HTMLElement>('.story');
   const svg = document.querySelector<SVGSVGElement>('#world-map');
   const marker = document.querySelector<SVGGElement>('#map-marker');
   const stage = document.querySelector<HTMLElement>('.map-stage');
   const steps = [...document.querySelectorAll<HTMLElement>('.chapter')];
+  const beats = [...document.querySelectorAll<HTMLElement>('.chapter-beat')];
   if (!story || !svg || !marker || !stage || steps.length !== chapters.length || !('IntersectionObserver' in window)) return;
 
   const narrow = matchMedia('(max-width: 860px)');
@@ -25,9 +28,14 @@ function initializeStory() {
   const dot = marker.querySelector<SVGCircleElement>('.marker-dot')!;
   let activeIndex = -1;
   let requestedIndex = -1;
+  let activePhase: Phase = 'card';
+  let requestedPhase: Phase = 'card';
+  let figureMove: Animation | undefined;
+  let cardMove: Animation | undefined;
   let chapterTransition: ReturnType<typeof setTimeout> | undefined;
   let scheduled = false;
   let resizeScheduled = false;
+  let scrollerNarrow = narrow.matches;
 
   function syncMedia() {
     const readingVisible = narrow.matches || story!.dataset.inView === 'true';
@@ -41,6 +49,8 @@ function initializeStory() {
     if (!matrix) return;
     const projected = new DOMPoint(point.x, point.y).matrixTransform(matrix);
     const card = steps[chapterIndex].querySelector<HTMLElement>('.chapter-card')!;
+    const figure = steps[chapterIndex].querySelector<HTMLElement>('.chapter-figure')!;
+    const expanded = steps[chapterIndex].dataset.phase === 'expanded';
     const bounds = {
       left: 16,
       right: document.documentElement.clientWidth - 16,
@@ -53,42 +63,114 @@ function initializeStory() {
     card.dataset.anchor = placement.anchor;
     card.style.setProperty('--card-x', `${placement.x}px`);
     card.style.setProperty('--card-y', `${placement.y}px`);
+    if (expanded) {
+      // Leave more room on large desktops, while preserving the available
+      // picture area in narrower or shallower windows.
+      const inset = 16 + Math.min(64,
+        Math.max(0, (document.documentElement.clientWidth - 1100) * .16),
+        Math.max(0, (innerHeight - 600) * .15));
+      const mediaBounds = {
+        left: inset,
+        right: document.documentElement.clientWidth - inset,
+        top: toolbar.getBoundingClientRect().height + inset,
+        bottom: innerHeight - caption.getBoundingClientRect().height - inset,
+      };
+      const cardBox = card.getBoundingClientRect();
+      const onLeft = cardBox.x + cardBox.width / 2 > innerWidth / 2;
+      const availableWidth = onLeft
+        ? Math.min(cardBox.left - 24, projected.x - clearance) - mediaBounds.left
+        : mediaBounds.right - Math.max(cardBox.right + 24, projected.x + clearance);
+      let width = Math.min(720, Math.max(120, availableWidth));
+      figure.style.setProperty('--media-width', `${width}px`);
+      // Measure the complete frame, including its border and wrapping credit.
+      // Reducing the picture width preserves 3:2 without cropping the footage.
+      for (let pass = 0; pass < 3; pass++) {
+        const excess = figure.getBoundingClientRect().height - (mediaBounds.bottom - mediaBounds.top);
+        if (excess <= .1) break;
+        width = Math.max(120, width - excess * 1.5);
+        figure.style.setProperty('--media-width', `${width}px`);
+      }
+      const height = figure.getBoundingClientRect().height;
+      const y = Math.max(mediaBounds.top, Math.min(cardBox.y + cardBox.height / 2 - height / 2, mediaBounds.bottom - height));
+      figure.style.setProperty('--media-x', `${onLeft ? mediaBounds.left : mediaBounds.right - width}px`);
+      figure.style.setProperty('--media-y', `${y}px`);
+      steps[chapterIndex].dataset.mediaSide = onLeft ? 'left' : 'right';
+    }
     // Oversized editorial copy remains reachable by keyboard on short screens.
     card.tabIndex = card.scrollHeight > card.clientHeight ? 0 : -1;
   }
 
   // One complete, idempotent transaction for every entry, in either direction.
-  function applyChapter(chapterIndex: number) {
+  function applyChapter(chapterIndex: number, phase: Phase) {
     const chapter = chapters[chapterIndex];
     if (!chapter) return;
+    const card = steps[chapterIndex].querySelector<HTMLElement>('.chapter-card')!;
+    const figure = steps[chapterIndex].querySelector<HTMLElement>('.chapter-figure')!;
+    const animate = !narrow.matches && chapterIndex === activeIndex && phase !== activePhase && !reducedMotion.matches
+      && story!.dataset.inView === 'true' && document.documentElement.dataset.storyReady === 'true';
+    const oldFigure = animate ? figure.getBoundingClientRect() : undefined;
+    const oldCard = animate ? card.getBoundingClientRect() : undefined;
+    figureMove?.cancel();
+    cardMove?.cancel();
+    figureMove = cardMove = undefined;
+    steps.forEach((step) => step.classList.remove('is-moving-media'));
+    if (animate) steps[chapterIndex].classList.add('is-moving-media');
     const point = locatePoint(chapter.coordinates);
     paths.forEach((path) => path.classList.toggle('is-highlighted', path.dataset.countryId === chapter.countryId));
     marker!.setAttribute('transform', `translate(${point.x},${point.y})`);
     marker!.dataset.chapterId = chapter.id;
     steps.forEach((step, i) => step.classList.toggle('is-active', i === chapterIndex));
+    steps[chapterIndex].dataset.phase = phase;
     links.forEach((link) => {
       if (link.hash === `#${chapter.id}`) link.setAttribute('aria-current', 'step');
       else link.removeAttribute('aria-current');
     });
     counter.textContent = String(chapterIndex + 1).padStart(2, '0');
-    if (activeIndex !== chapterIndex) status.textContent = `Chapter ${chapterIndex + 1} of ${chapters.length}: ${chapter.title}. Approximate location highlighted.`;
+    if (activeIndex !== chapterIndex || activePhase !== phase) {
+      const presentation = narrow.matches ? '' : phase === 'expanded' ? 'Video enlarged. ' : 'Card and video. ';
+      status.textContent = `Chapter ${chapterIndex + 1} of ${chapters.length}: ${chapter.title}. ${presentation}Approximate location highlighted.`;
+    }
     story!.dataset.activeChapter = chapter.id;
+    story!.dataset.phase = phase;
     activeIndex = chapterIndex;
+    activePhase = phase;
     positionCard(chapterIndex);
+    if (oldFigure && oldCard) {
+      const next = figure.getBoundingClientRect();
+      const nextCard = card.getBoundingClientRect();
+      const timing = { duration: 650, easing: 'cubic-bezier(.65, 0, .35, 1)' };
+      const parentX = phase === 'card' ? oldCard.x - nextCard.x : 0;
+      const parentY = phase === 'card' ? oldCard.y - nextCard.y : 0;
+      figureMove = figure.animate([
+        { transform: `translate(${oldFigure.x - next.x - parentX}px, ${oldFigure.y - next.y - parentY}px) scale(${oldFigure.width / next.width}, ${oldFigure.height / next.height})`, transformOrigin: '0 0' },
+        { transform: 'none', transformOrigin: '0 0' },
+      ], timing);
+      cardMove = card.animate([{ left: `${oldCard.x}px`, top: `${oldCard.y}px` }, { left: `${nextCard.x}px`, top: `${nextCard.y}px` }], timing);
+      const movement = figureMove;
+      movement.finished.then(() => {
+        if (figureMove === movement) {
+          cardMove?.cancel();
+          figureMove = cardMove = undefined;
+          steps[chapterIndex].classList.remove('is-moving-media');
+          positionCard(activeIndex);
+        }
+      }).catch(() => {});
+    }
     syncMedia();
   }
 
-  function requestChapter(chapterIndex: number, immediate = false) {
+  function requestChapter(chapterIndex: number, phase: Phase, immediate = false) {
     if (!chapters[chapterIndex]) return;
     requestedIndex = chapterIndex;
-    const canFade = !immediate && !reducedMotion.matches && activeIndex >= 0
+    requestedPhase = phase;
+    const canFade = !immediate && !reducedMotion.matches && activeIndex >= 0 && chapterIndex !== activeIndex
       && document.documentElement.dataset.storyReady === 'true'
       && story!.dataset.inView === 'true';
 
     if (!canFade) {
       clearTimeout(chapterTransition);
       chapterTransition = undefined;
-      applyChapter(chapterIndex);
+      applyChapter(chapterIndex, phase);
       story!.classList.remove('is-changing-chapter');
       syncMedia();
       return;
@@ -97,13 +179,12 @@ function initializeStory() {
     // An exit already in progress finishes once, using the latest requested
     // chapter. Fast scrolling never queues stale cards or marker locations.
     if (chapterTransition !== undefined) return;
-    if (chapterIndex === activeIndex) { applyChapter(chapterIndex); return; }
     story!.classList.add('is-changing-chapter');
     syncMedia();
     const fadeOutMs = parseFloat(getComputedStyle(story!).getPropertyValue('--chapter-fade-out')) || 140;
     chapterTransition = setTimeout(() => {
       chapterTransition = undefined;
-      applyChapter(requestedIndex);
+      applyChapter(requestedIndex, requestedPhase);
       story!.classList.remove('is-changing-chapter');
       syncMedia();
     }, fadeOutMs + 32);
@@ -124,10 +205,18 @@ function initializeStory() {
     const wasInView = story!.dataset.inView === 'true';
     story!.dataset.inView = String(inView);
     const trigger = triggerPosition();
-    let current = 0;
-    steps.forEach((step, i) => { if (step.getBoundingClientRect().top <= trigger) current = i; });
-    if (current !== requestedIndex || (!inView && chapterTransition !== undefined)) requestChapter(current);
-    else if (inView !== wasInView) positionCard(current);
+    let chapterIndex = 0;
+    let phase: Phase = 'card';
+    if (narrow.matches) {
+      steps.forEach((step, i) => { if (step.getBoundingClientRect().top <= trigger) chapterIndex = i; });
+    } else {
+      let current = beats[0];
+      beats.forEach((beat) => { if (beat.getBoundingClientRect().top <= trigger) current = beat; });
+      chapterIndex = Number(current.dataset.chapterIndex);
+      phase = current.dataset.phase as Phase;
+    }
+    if (chapterIndex !== requestedIndex || phase !== requestedPhase || (!inView && chapterTransition !== undefined)) requestChapter(chapterIndex, phase);
+    else if (inView !== wasInView) positionCard(chapterIndex);
     syncMedia();
   }
 
@@ -136,15 +225,19 @@ function initializeStory() {
   }
 
   const scroller = scrollama();
-  try {
-    scroller.setup({ step: '.chapter', offset: `${Math.round(triggerPosition())}px` })
-      .onStepEnter(({ index: chapterIndex }) => { requestChapter(chapterIndex); queueSync(); })
+  function setupScroller() {
+    scroller.setup({ step: narrow.matches ? '.chapter' : '.chapter-beat', offset: `${Math.round(triggerPosition())}px` })
+      .onStepEnter(queueSync)
       .onStepExit(queueSync);
+  }
+  try {
+    setupScroller();
     document.documentElement.classList.add('enhanced');
     scroller.offset(`${Math.round(triggerPosition())}px`);
     scroller.resize();
     const initialAnchor = steps.find((step) => `#${step.id}` === window.location.hash);
-    initialAnchor?.scrollIntoView({ behavior: 'instant' });
+    const navigation = performance.getEntriesByType('navigation')[0] as PerformanceNavigationTiming | undefined;
+    if (narrow.matches || navigation?.type === 'navigate') initialAnchor?.scrollIntoView({ behavior: 'instant' });
     syncFromScroll();
     requestAnimationFrame(() => requestAnimationFrame(() => {
       document.documentElement.dataset.storyReady = 'true';
@@ -161,10 +254,24 @@ function initializeStory() {
     resizeScheduled = true;
     requestAnimationFrame(() => {
       resizeScheduled = false;
+      figureMove?.cancel();
+      cardMove?.cancel();
+      figureMove = cardMove = undefined;
+      steps.forEach((step) => step.classList.remove('is-moving-media'));
+      if (scrollerNarrow !== narrow.matches) {
+        scrollerNarrow = narrow.matches;
+        scroller.destroy();
+        setupScroller();
+        if (activeIndex >= 0) {
+          const target = narrow.matches ? steps[activeIndex] : beats.find((beat) => Number(beat.dataset.chapterIndex) === activeIndex && beat.dataset.phase === activePhase);
+          target?.scrollIntoView({ behavior: 'instant' });
+        }
+        if (narrow.matches) steps.forEach((step) => step.querySelector('.chapter-card')!.removeAttribute('tabindex'));
+      }
       scroller.offset(`${Math.round(triggerPosition())}px`);
       scroller.resize();
       syncFromScroll();
-      if (chapterTransition !== undefined) requestChapter(requestedIndex, true);
+      if (chapterTransition !== undefined) requestChapter(requestedIndex, requestedPhase, true);
       positionCard(activeIndex);
     });
   }
@@ -181,11 +288,16 @@ function initializeStory() {
   addEventListener('load', handleResize);
   narrow.addEventListener('change', handleResize);
   reducedMotion.addEventListener('change', () => {
-    if (reducedMotion.matches && chapterTransition !== undefined) requestChapter(requestedIndex, true);
+    if (reducedMotion.matches) {
+      figureMove?.cancel();
+      cardMove?.cancel();
+      figureMove = cardMove = undefined;
+      requestChapter(requestedIndex, requestedPhase, true);
+    }
   });
   document.fonts.ready.then(handleResize);
   new ResizeObserver(handleResize).observe(stage);
-  const cardObserver = new ResizeObserver(() => positionCard(activeIndex));
+  const cardObserver = new ResizeObserver(() => { if (figureMove?.playState !== 'running') positionCard(activeIndex); });
   steps.forEach((step) => cardObserver.observe(step.querySelector('.chapter-card')!));
   cardObserver.observe(toolbar);
   cardObserver.observe(caption);

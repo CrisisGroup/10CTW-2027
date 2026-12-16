@@ -19,7 +19,7 @@ const asset = (path: string) => `${import.meta.env.BASE_URL.replace(/\/$/, '')}/
     <link rel="stylesheet" href="https://use.typekit.net/qjg7opo.css" />
   </head>
   <body>
-    <a class="skip-link" href="#sudan">Skip to the chapters</a>
+    <a class="skip-link" href={`#${chapters[0].id}`}>Skip to the chapters</a>
     <header class="hero" id="top">
       <HeroMap />
       <div class="hero__topline" aria-hidden="true">
@@ -43,7 +43,7 @@ risks, but potentially also opportunities.</p>
         </div>
       </div>
       <div class="hero__bottomline">
-        <a class="begin-link" href="#sudan">Scroll to explore <span aria-hidden="true" class="scroll-line"></span></a>
+        <a class="begin-link" href={`#${chapters[0].id}`}>Scroll to explore <span aria-hidden="true" class="scroll-line"></span></a>
         <p class="hero__flourish">Preventing War. Shaping Peace.</p>
         <p class="hero__identity">International Crisis Group</p>
       </div>
