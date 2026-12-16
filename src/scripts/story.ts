@@ -127,7 +127,7 @@ function initializeStory() {
     counter.textContent = String(chapterIndex + 1).padStart(2, '0');
     if (activeIndex !== chapterIndex || activePhase !== phase) {
       const presentation = narrow.matches ? '' : phase === 'expanded' ? 'Video enlarged. ' : 'Card and video. ';
-      status.textContent = `Chapter ${chapterIndex + 1} of ${chapters.length}: ${chapter.title}. ${presentation}Approximate location highlighted.`;
+      status.textContent = `Chapter ${chapterIndex + 1} of ${chapters.length}: ${chapter.title}. ${presentation}Country centroid highlighted.`;
     }
     story!.dataset.activeChapter = chapter.id;
     story!.dataset.phase = phase;

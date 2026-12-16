@@ -81,7 +81,7 @@ Use the chapter slug exactly. Deliver the finished MP4 and poster together, plus
 | 9 | Syria-Israel | `syria` | `syria.mp4` | `syria-poster.jpg` |
 | 10 | Taiwan | `taiwan-strait` | `taiwan-strait.mp4` | `taiwan-strait-poster.jpg` |
 
-This is the final chapter order and set of display titles. Existing slugs stay stable when titles change; use the slug in `src/data/chapters.ts` for asset filenames and links. Editorial copy, locations, final article URLs and media are still pending.
+This is the final chapter order and set of display titles. Existing slugs stay stable when titles change; use the slug in `src/data/chapters.ts` for asset filenames and links. Editorial copy, final article URLs and media are still pending. Map locations use the highlighted countries' geographic centroids.
 
 Ukraine currently uses a visibly labelled, neutral sample video and matching poster for client motion review. Its preview resolution is an exception for that sample; final editorial deliveries should follow the export settings above. Replace the sample with the approved `ukraine.mp4` and `ukraine-poster.jpg`, update the credit fields and remove the first chapter's `video.sample` flag when the editorial assets are ready.
 

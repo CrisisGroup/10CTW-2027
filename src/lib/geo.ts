@@ -1,11 +1,10 @@
-import { geoHammer } from 'd3-geo-projection';
+import { geoInterruptedBoggs } from 'd3-geo-projection';
 
 export const MAP_WIDTH = 1440;
 export const MAP_HEIGHT = 760;
 
-// One complete Hammer world view. Orientation and scale stay fixed on entry.
-export const projection = geoHammer()
-  .coefficient(2)
+// One interrupted Boggs world view. Orientation and scale stay fixed on entry.
+export const projection = geoInterruptedBoggs()
   .rotate([0, 0, 0])
   .precision(0.25)
   .fitExtent([[24, 24], [MAP_WIDTH - 24, MAP_HEIGHT - 24]], { type: 'Sphere' });

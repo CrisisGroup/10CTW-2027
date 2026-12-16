@@ -5,11 +5,13 @@ import { chapters } from '../data/chapters';
 const first = chapters[0];
 const marker = locatePoint(first.coordinates);
 ---
-<svg class="world-map" id="world-map" data-projection="hammer" viewBox={`0 0 ${MAP_WIDTH} ${MAP_HEIGHT}`} role="img" aria-labelledby="map-title map-description">
+<svg class="world-map" id="world-map" data-projection="interrupted-boggs" viewBox={`0 0 ${MAP_WIDTH} ${MAP_HEIGHT}`} role="img" aria-labelledby="map-title map-description">
   <title id="map-title">Ten conflicts, one world</title>
-  <desc id="map-description">A fixed Hammer world map. The shaded country and one rust-coloured dot follow the chapter being read. Locations are approximate.</desc>
-    <g class="map-world">
-      <path class="map-ocean" d={basemap.sphere} />
+  <desc id="map-description">A fixed interrupted Boggs world map. The shaded country and one rust-coloured dot follow the chapter being read. Each dot marks the geographic centroid of the highlighted country.</desc>
+  <defs><clipPath id="story-map-clip"><path d={basemap.sphere} /></clipPath></defs>
+  <g class="map-world">
+    <path class="map-ocean" d={basemap.sphere} />
+    <g clip-path="url(#story-map-clip)">
       {basemap.countries.map((country) => (
         <path class:list={['map-country', { 'is-highlighted': country.id === first.countryId }]} data-country-id={country.id} d={country.d}>
           <title>{country.name}</title>
@@ -18,8 +20,9 @@ const marker = locatePoint(first.coordinates);
       <path class="map-graticule" d={basemap.graticule} />
       <path class="map-borders" d={basemap.borders} />
       <path class="map-coastlines" d={basemap.coastlines} />
-      <path class="map-rim" d={basemap.sphere} />
     </g>
+    <path class="map-rim" d={basemap.sphere} />
+  </g>
   <g id="map-marker" class="map-marker" transform={`translate(${marker.x},${marker.y})`} data-chapter-id={first.id}>
     <circle class="marker-halo" r="27" />
     <circle class="marker-ring" r="17" />

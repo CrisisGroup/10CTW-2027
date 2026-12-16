@@ -33,8 +33,14 @@ async function expectConsistent(page: Page, chapterReference: number | string) {
   await expect(page.locator('#map-marker')).toHaveCount(1);
   await expect(page.locator('#map-marker')).toHaveAttribute('data-chapter-id', chapter.id);
   const point = locatePoint(chapter.coordinates);
-  await expect(page.locator('#map-marker')).toHaveAttribute('transform', `translate(${point.x},${point.y})`);
-  await expect(page.locator('#world-map')).toHaveAttribute('data-projection', 'hammer');
+  const markerPoint = await page.locator('#map-marker').evaluate((marker) => {
+    const matrix = (marker as SVGGraphicsElement).transform.baseVal.consolidate()!.matrix;
+    return { x: matrix.e, y: matrix.f };
+  });
+  // Projection arithmetic can differ at the last decimal between JS engines.
+  expect(markerPoint.x).toBeCloseTo(point.x, 3);
+  expect(markerPoint.y).toBeCloseTo(point.y, 3);
+  await expect(page.locator('#world-map')).toHaveAttribute('data-projection', 'interrupted-boggs');
   await expect(page.locator('.map-world')).toHaveCount(1);
   await expect(page.locator('#chapter-count')).toHaveText(String(chapterIndex + 1).padStart(2, '0'));
   await expect(page.locator('#chapter-status')).toContainText(chapter.title);
@@ -202,7 +208,7 @@ test('intro and credits scroll normally, assets load and layout has no overflow'
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
   await page.locator('#credits').scrollIntoViewIfNeeded();
   await expect(page.locator('.credits__text').first()).toBeInViewport();
-  await expect(page.locator('.credits__text').first()).toContainText('Maps Hammer projection. Boundary data: Natural Earth (1:110 million), via world-atlas.');
+  await expect(page.locator('.credits__text').first()).toContainText('Maps Interrupted Boggs eumorphic projection. Boundary data: Natural Earth (1:110 million), via world-atlas.');
   await expect(page.locator('.credits__spaced')).toContainText('Visualisations by Claire Boccon-Gibod and Paul Franz.');
   await expect(page.locator('.credits__copyright')).toHaveText('All rights Crisis Group.');
   if (testInfo.project.name === 'desktop') await expect(page.locator('.chapter.is-active .chapter-card')).toBeHidden();

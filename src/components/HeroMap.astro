@@ -9,11 +9,14 @@ const asset = (path: string) => `${import.meta.env.BASE_URL.replace(/\/$/, '')}/
 <div class="hero__map" aria-hidden="true">
   <img src={asset('images/world-map.svg')} alt="" width={MAP_WIDTH} height={MAP_HEIGHT} />
   <svg class="hero__highlights" viewBox={`0 0 ${MAP_WIDTH} ${MAP_HEIGHT}`} focusable="false">
-    {featuredCountries.map((country, index) => (
-      <path class="hero-country-halo" d={country.d} style={`--country-delay: ${index * -.4}s`} />
-    ))}
-    {featuredCountries.map((country, index) => (
-      <path class="hero-country-highlight" data-country-id={country.id} d={country.d} style={`--country-delay: ${index * -.4}s`} />
-    ))}
+    <defs><clipPath id="hero-map-clip"><path d={basemap.sphere} /></clipPath></defs>
+    <g clip-path="url(#hero-map-clip)">
+      {featuredCountries.map((country, index) => (
+        <path class="hero-country-halo" d={country.d} style={`--country-delay: ${index * -.4}s`} />
+      ))}
+      {featuredCountries.map((country, index) => (
+        <path class="hero-country-highlight" data-country-id={country.id} d={country.d} style={`--country-delay: ${index * -.4}s`} />
+      ))}
+    </g>
   </svg>
 </div>

@@ -1,9 +1,10 @@
 import { test, expect } from '@playwright/test';
+import { geoCentroid, geoPath } from 'd3-geo';
 import { MAP_HEIGHT, MAP_WIDTH, locatePoint, projection } from '../src/lib/geo';
 import { chapters } from '../src/data/chapters';
 import { basemap, borders, coastlines, countries } from '../src/lib/basemap';
 
-test('all chapter countries and locations appear on the single Hammer map', () => {
+test('all chapter countries and locations appear on the interrupted Boggs map', () => {
   expect(new Set(chapters.map((chapter) => chapter.id)).size).toBe(10);
   const countryIds = new Set(countries.features.map((country) => String(country.id).padStart(3, '0')));
   expect(basemap.countries).toHaveLength(countries.features.length);
@@ -24,17 +25,34 @@ test('all chapter countries and locations appear on the single Hammer map', () =
   }
 });
 
-test('Hammer has its standard elliptical aspect and stays fixed between chapters', () => {
-  expect(projection.coefficient()).toBe(2);
-  const center = locatePoint([0, 0]);
-  const west = locatePoint([-180, 0]);
-  const north = locatePoint([0, 90]);
-  expect(center.x).toBeCloseTo(MAP_WIDTH / 2, 8);
-  expect(center.y).toBeCloseTo(MAP_HEIGHT / 2, 8);
-  expect((center.x - west.x) / (center.y - north.y)).toBeCloseTo(2, 6);
+test('country locations match the geographic centroid of each highlighted geometry', () => {
+  for (const chapter of chapters) {
+    const country = countries.features.find((country) => String(country.id).padStart(3, '0') === chapter.countryId)!;
+    const centroid = geoCentroid(country);
+    expect(chapter.coordinates[0], chapter.title).toBeCloseTo(centroid[0], 7);
+    expect(chapter.coordinates[1], chapter.title).toBeCloseTo(centroid[1], 7);
+  }
+});
+
+test('interrupted Boggs fits the map and stays fixed between chapters', () => {
+  const bounds = geoPath(projection).bounds({ type: 'Sphere' });
+  expect(bounds[0][0]).toBeGreaterThanOrEqual(23.99);
+  expect(bounds[0][1]).toBeGreaterThanOrEqual(23.99);
+  expect(bounds[1][0]).toBeLessThanOrEqual(MAP_WIDTH - 23.99);
+  expect(bounds[1][1]).toBeLessThanOrEqual(MAP_HEIGHT - 23.99);
+  expect(projection.rotate()).toEqual([0, 0, 0]);
   const original = { rotate: projection.rotate(), scale: projection.scale(), translate: projection.translate() };
   chapters.forEach((chapter) => locatePoint(chapter.coordinates));
   expect({ rotate: projection.rotate(), scale: projection.scale(), translate: projection.translate() }).toEqual(original);
+});
+
+test('the northern and southern interruptions leave genuine ocean gaps', () => {
+  for (const [longitude, latitude] of [[-40, 55], [-100, -55], [-20, -55], [80, -55]]) {
+    const left = locatePoint([longitude - .000001, latitude]);
+    const right = locatePoint([longitude + .000001, latitude]);
+    expect(Math.abs(right.x - left.x)).toBeGreaterThan(20);
+    expect(projection.invert!([(left.x + right.x) / 2, (left.y + right.y) / 2])).toBeNull();
+  }
 });
 
 test('antimeridian locations are canonicalized once and poles remain finite', () => {

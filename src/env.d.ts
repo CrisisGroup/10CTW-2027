@@ -2,11 +2,7 @@
 
 declare module 'd3-geo-projection' {
   import type { GeoProjection } from 'd3-geo';
-  interface HammerProjection extends GeoProjection {
-    coefficient(): number;
-    coefficient(value: number): this;
-  }
-  export function geoHammer(): HammerProjection;
+  export function geoInterruptedBoggs(): GeoProjection;
 }
 
 // Scrollama 3.2's bundled types omit pixel offsets and describe a removed
