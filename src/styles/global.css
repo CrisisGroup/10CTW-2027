@@ -89,7 +89,10 @@ h1 {
 .chapter-index__credits { display: block; padding-top: 1rem; border-top: 1px solid var(--line); }
 .map-panel { min-height: 0; padding: .5rem 1.5vw; display: flex; justify-content: center; align-items: center; }
 .world-map { width: 100%; height: 100%; max-width: 1700px; overflow: visible; }
-.map-ocean { fill: #fbfcfa; }
+.map-rim-outer, .map-rim-gap { fill: none; stroke-linejoin: round; vector-effect: non-scaling-stroke; pointer-events: none; }
+.map-rim-outer { stroke: #c9c7c0; stroke-width: 14.4; }
+.map-rim-gap { stroke: #edece8; stroke-width: 12; }
+.map-ocean { fill: #fafbf9; }
 .map-country { fill: #f0f0ec; stroke: none; transition: fill var(--chapter-fade-in) ease-in-out; }
 .map-country.is-highlighted { fill: #d88c72; }
 .map-borders { fill: none; stroke: #b6b9b1; stroke-width: .8; stroke-linejoin: round; pointer-events: none; }

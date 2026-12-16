@@ -10,6 +10,8 @@ const marker = locatePoint(first.coordinates);
   <desc id="map-description">A fixed interrupted Boggs world map. The shaded country and one rust-coloured dot follow the chapter being read. Each dot marks the geographic centroid of the highlighted country.</desc>
   <defs><clipPath id="story-map-clip"><path d={basemap.sphere} /></clipPath></defs>
   <g class="map-world">
+    <path class="map-rim-outer" d={basemap.sphere} />
+    <path class="map-rim-gap" d={basemap.sphere} />
     <path class="map-ocean" d={basemap.sphere} />
     <g clip-path="url(#story-map-clip)">
       {basemap.countries.map((country) => (
