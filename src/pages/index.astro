@@ -25,12 +25,14 @@ const asset = (path: string) => `${import.meta.env.BASE_URL.replace(/\/$/, '')}/
       <div class="hero__topline" aria-hidden="true">
         <p class="eyebrow">A world in focus <span>2027</span></p>
       </div>
-      <div class="hero__copy">
+      <div class="hero__copy hero__content">
         <div class="hero__heading">
-          <h1>10 Conflicts<br />to Watch</h1>
-          <a class="brand" href="https://www.crisisgroup.org/" aria-label="International Crisis Group home">
-            <img src={asset('images/wireframe-48.jpeg')} alt="International Crisis Group" width="709" height="709" />
-          </a>
+          <h1 class="hero__title">10 Conflicts<br />to Watch</h1>
+          <div class="hero__logo-slot">
+            <a class="brand hero__logo" href="https://www.crisisgroup.org/" aria-label="International Crisis Group home">
+              <img src={asset('images/wireframe-48.jpeg')} alt="International Crisis Group" width="709" height="709" />
+            </a>
+          </div>
         </div>
         <p class="hero__standfirst">The world is in turmoil. Donald Trump’s return
 to the White House adds more unpredictability

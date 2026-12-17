@@ -81,9 +81,22 @@ Use the chapter slug exactly. Deliver the finished MP4 and poster together, plus
 | 9 | Syria-Israel | `syria` | `syria.mp4` | `syria-poster.jpg` |
 | 10 | Taiwan | `taiwan-strait` | `taiwan-strait.mp4` | `taiwan-strait-poster.jpg` |
 
-This is the final chapter order and set of display titles. Existing slugs stay stable when titles change; use the slug in `src/data/chapters.ts` for asset filenames and links. Editorial copy, final article URLs and media are still pending. Map locations use the highlighted countries' geographic centroids.
+This is the final chapter order and set of display titles. Existing slugs stay stable when titles change; use the slug in `src/data/chapters.ts` for asset filenames and links. Editorial copy and final article URLs are still pending; current media deliveries are listed below. Map locations use the highlighted countries' geographic centroids.
 
-Ukraine currently uses a visibly labelled, neutral sample video and matching poster for client motion review. Its preview resolution is an exception for that sample; final editorial deliveries should follow the export settings above. Replace the sample with the approved `ukraine.mp4` and `ukraine-poster.jpg`, update the credit fields and remove the first chapter's `video.sample` flag when the editorial assets are ready.
+Eight video/poster pairs are now wired in `src/data/chapters.ts`, using the delivered filenames below. Video paths are relative to `public/videos/`; poster paths are relative to `public/images/`. Preserve case when replacing these files. The table above remains the recommended naming scheme for future deliveries.
+
+| Chapter | Delivered video | Poster |
+| --- | --- | --- |
+| Ukraine and European security | `ukraine_1.mp4` | `ukraine-poster.jpg` |
+| Iran, Gulf and Yemen | `iran-yemen.mp4` | `iran-poster.jpg` |
+| Sudan | `sudan_1.mp4` | `sudan-poster.jpg` |
+| Ethiopia-Eritrea | `ethiopia-eritrea_1.mp4` | `ethiopia-eritrea-poster.jpg` |
+| Democratic Republic of the Congo | `DRC-Uganda.mp4` | `dr-congo-poster.jpg` |
+| Haiti | `haiti_1.mp4` | `haiti-poster.jpg` |
+| Afghanistan-Pakistan | `Afgh-Pakistan_1.mp4` | `afghanistan-pakistan-poster.jpg` |
+| Syria-Israel | `syria_1.mp4` | `syria-poster.jpg` |
+
+Israel-Palestine and Taiwan still need video/poster pairs and retain their wireframe stills. Ukraine's former flower sample is no longer used. All eight supplied videos and posters are 1440 × 960. The videos are approximately ten seconds at 24 fps and currently include audio tracks; the website always mutes playback. The final delivery spec above still calls for no audio track. Combined footage credits and approved poster captions/descriptions remain pending; per-chapter cutlines stay hidden.
 
 ## FFmpeg recipe
 
