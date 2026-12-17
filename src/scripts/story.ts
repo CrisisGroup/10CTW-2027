@@ -38,7 +38,8 @@ function initializeStory() {
 
   function syncMedia() {
     const readingVisible = narrow.matches || story!.dataset.inView === 'true';
-    media.update(activeIndex, readingVisible && !story!.classList.contains('is-changing-chapter'));
+    const playbackView = narrow.matches || activePhase === 'expanded';
+    media.update(activeIndex, readingVisible && playbackView && !story!.classList.contains('is-changing-chapter'));
   }
 
   function positionCard(chapterIndex: number) {
@@ -130,7 +131,7 @@ function initializeStory() {
     });
     counter.textContent = String(chapterIndex + 1).padStart(2, '0');
     if (activeIndex !== chapterIndex || activePhase !== phase) {
-      const presentation = narrow.matches ? '' : phase === 'expanded' ? 'Video enlarged. ' : 'Card and video. ';
+      const presentation = narrow.matches ? '' : phase === 'expanded' ? 'Video enlarged. ' : 'Card and poster. ';
       status.textContent = `Chapter ${chapterIndex + 1} of ${chapters.length}: ${chapter.title}. ${presentation}Country centroid highlighted.`;
     }
     story!.dataset.activeChapter = chapter.id;

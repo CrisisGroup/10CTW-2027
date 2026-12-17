@@ -17,7 +17,6 @@ export interface Chapter {
 // the matching world-atlas@2.0.2 geometry, rounded to eight decimal places.
 // Multi-country chapters use the highlighted country identified by countryId.
 // Links deliberately lead to existing country coverage, not invented 2027 articles.
-const photoCredit = 'AFP, supplied wireframe. Original caption and photographer credit pending.';
 const posterCredit = 'Supplied chapter poster. Original caption and source credit pending.';
 const footageCredit = 'Supplied chapter footage. Combined source credit pending.';
 
@@ -75,7 +74,8 @@ export const chapters: Chapter[] = [
     id: 'israel-palestine', title: 'Israel-Palestine', countryId: '275', coordinates: [35.27278731, 31.93982436],
     summary: 'Placeholder: the future of Gaza, the risks of renewed escalation, and the prospects for a political settlement. The approved 2027 assessment will appear here.',
     readMoreUrl: 'https://www.crisisgroup.org/middle-east-north-africa/east-mediterranean-mena/israelpalestine',
-    image: { src: 'images/wireframe-24.jpeg', alt: 'People make their way along a road surrounded by extensively damaged buildings.', credit: photoCredit },
+    image: { src: 'images/israel-palestine-poster.jpg', alt: 'A plume of smoke rises over a coastal city beside a beach and road.', credit: posterCredit },
+    video: { src: 'videos/israel-palestine.mp4', credit: footageCredit },
   },
   {
     id: 'syria', title: 'Syria-Israel', countryId: '760', coordinates: [38.52344399, 35.00851139],
@@ -88,6 +88,7 @@ export const chapters: Chapter[] = [
     id: 'taiwan-strait', title: 'Taiwan', countryId: '158', coordinates: [120.97155367, 23.7390204],
     summary: 'Since 2021, U.S. officials have been citing intelligence that Chinese President Xi Jinping has set 2027 as the year by which China’s military should be ready to seize Taiwan. But invading or blockading the island would be an enormous gamble.',
     readMoreUrl: 'https://www.crisisgroup.org/asia/north-east-asia/taiwan-strait-china',
-    image: { src: 'images/wireframe-40.jpeg', alt: 'Naval vessels sail across open water beneath aircraft and a cloudy sky.', credit: photoCredit },
+    image: { src: 'images/taiwan-poster.jpg', alt: 'A tall, tiered skyscraper rises above a dense city skyline.', credit: posterCredit },
+    video: { src: 'videos/Taiwan.mp4', credit: footageCredit },
   },
 ];

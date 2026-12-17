@@ -1,6 +1,6 @@
 # Chapter video delivery spec
 
-For the editors of **Ten Conflicts to Watch in 2027**. These are web delivery targets for looping chapter videos shown in a compact card and a larger desktop panel.
+For the editors of **Ten Conflicts to Watch in 2027**. These are web delivery targets for looping chapter videos shown in a desktop popout or a compact phone card, with still posters in the desktop text cards.
 
 Deliver **one finished, silent MP4 edit and one matching poster per chapter**. Each video will combine several source clips into a single exported sequence, using cuts, transitions or a simple composite. The site plays that finished file as a loop. Assemble the shots and complete the creative edit before web compression; keep the editable timeline, source footage and high-quality edited master separately for future changes.
 
@@ -10,8 +10,8 @@ The duration, dimensions, bitrate and file-size limits below apply to the **enti
 
 On desktop, each chapter has three scroll actions:
 
-1. The text card appears with its video embedded beneath the copy.
-2. Further scrolling pulls the same video out into a larger panel on the opposite side of the text card. The video keeps playing from its current position.
+1. The text card appears with a static poster beneath the copy. The video does not load or play yet.
+2. Further scrolling pulls the media out into a larger panel on the opposite side of the text card and starts the video. Scrolling back to the card pauses the clip and restores the poster; reopening the popout resumes playback from the saved position.
 3. The next scroll fades the card and video out as the following chapter appears.
 
 The reader controls the pace with native scrolling. Keep the edit self-contained; its cuts do not need to match these scroll actions. Supply **one video and one poster for both viewing sizes**, with no separate expanded version. Mobile retains the existing compact sticky map and videos embedded in the normally scrolling cards.
@@ -34,7 +34,7 @@ The reader controls the pace with native scrolling. Keep the edit self-contained
 | Video file size | Aim for **1–2.5 MB per finished chapter video**; **3 MB maximum**, measured as 3,000,000 bytes |
 | Poster | Matching **1440 × 960 JPEG** (**1080 × 720** with the smaller video alternative), same crop, using a representative frame from the finished edit, ideally its first frame; aim for **under 150 KB**, maximum **250 KB** |
 
-The 1440-pixel width supports the expanded desktop panel at up to **720 CSS pixels wide** on a high-density display. The same export serves the 280–360 CSS-pixel desktop card and existing phone/tablet cards up to 480 CSS pixels wide. The expanded panel shows the full 3:2 picture; the compact desktop card can crop vertically with `object-fit: cover`. Keep important subjects away from the edges throughout the edit and review both desktop sizes and the mobile card before delivery.
+The 1440-pixel width supports the expanded desktop panel at up to **720 CSS pixels wide** on a high-density display. The same video export serves existing phone/tablet cards up to 480 CSS pixels wide. Its matching still poster serves the 280–360 CSS-pixel desktop card and the fallback in every view. The expanded panel shows the full 3:2 picture; the compact desktop poster can crop vertically with `object-fit: cover`. Keep important subjects away from the edges throughout the edit and review the desktop poster, popout video and mobile card before delivery.
 
 The size and bitrate figures above are this project's budget. CRF controls visual quality and does not guarantee a particular file size. At 1.6 Mbps, an eight-second silent edit is approximately 1.6 MB before container overhead. Aim for no more than about **25 MB across all ten finished videos**; the 3 MB individual ceiling allows exceptions, not a target for every chapter. Several source clips still share one chapter's file-size budget. Each chapter's video is downloaded once and reused when it enlarges.
 
@@ -44,7 +44,7 @@ MP4/H.264 is the required browser delivery format; MOV/ProRes files are suitable
 
 Build a short, coherent sequence from the selected clips. As a guide, use two or three readable shots, holding each for roughly two to four seconds within the total duration. Let the material determine the exact rhythm. Readers may see only part of the edit, and some will see only its poster, so the chapter must remain understandable from its HTML text and still image.
 
-- Use clean cuts or restrained dissolves between shots. Review every internal transition in both the compact card and enlarged desktop panel.
+- Use clean cuts or restrained dissolves between shots. Review every internal transition in both the phone card and enlarged desktop panel.
 - Treat the final shot's return to the first shot as another edit. Matching first and last frames is useful when practical; a deliberate, clean cut between different shots can also work. Watch at least three repeats for a distracting jump or uneven rhythm.
 - For layered or side-by-side composites, keep one clear focal point and a simple layout. Check that each subject remains readable in the small chapter card and holds up in the enlarged view.
 - Avoid title cards, black frames, opening/closing fades, watermarks and burned-in captions. Chapter copy and credits are handled in HTML.
@@ -83,7 +83,7 @@ Use the chapter slug exactly. Deliver the finished MP4 and poster together, plus
 
 This is the final chapter order and set of display titles. Existing slugs stay stable when titles change; use the slug in `src/data/chapters.ts` for asset filenames and links. Editorial copy and final article URLs are still pending; current media deliveries are listed below. Map locations use the highlighted countries' geographic centroids.
 
-Eight video/poster pairs are now wired in `src/data/chapters.ts`, using the delivered filenames below. Video paths are relative to `public/videos/`; poster paths are relative to `public/images/`. Preserve case when replacing these files. The table above remains the recommended naming scheme for future deliveries.
+All ten video/poster pairs are now wired in `src/data/chapters.ts`, using the delivered filenames below. Video paths are relative to `public/videos/`; poster paths are relative to `public/images/`. Preserve case when replacing these files, especially `Taiwan.mp4`. The table above remains the recommended naming scheme for future deliveries.
 
 | Chapter | Delivered video | Poster |
 | --- | --- | --- |
@@ -94,9 +94,11 @@ Eight video/poster pairs are now wired in `src/data/chapters.ts`, using the deli
 | Democratic Republic of the Congo | `DRC-Uganda.mp4` | `dr-congo-poster.jpg` |
 | Haiti | `haiti_1.mp4` | `haiti-poster.jpg` |
 | Afghanistan-Pakistan | `Afgh-Pakistan_1.mp4` | `afghanistan-pakistan-poster.jpg` |
+| Israel-Palestine | `israel-palestine.mp4` | `israel-palestine-poster.jpg` |
 | Syria-Israel | `syria_1.mp4` | `syria-poster.jpg` |
+| Taiwan | `Taiwan.mp4` | `taiwan-poster.jpg` |
 
-Israel-Palestine and Taiwan still need video/poster pairs and retain their wireframe stills. Ukraine's former flower sample is no longer used. All eight supplied videos and posters are 1440 × 960. The videos are approximately ten seconds at 24 fps and currently include audio tracks; the website always mutes playback. The final delivery spec above still calls for no audio track. Combined footage credits and approved poster captions/descriptions remain pending; per-chapter cutlines stay hidden.
+All ten supplied videos and posters are 1440 × 960. The videos are approximately ten seconds; the website always mutes playback, including deliveries with audio tracks. The final delivery spec above still calls for no audio track. The former sample video and wireframe chapter stills have been removed. Combined footage credits and approved poster captions/descriptions remain pending; per-chapter cutlines stay hidden.
 
 ## FFmpeg recipe
 
@@ -146,6 +148,6 @@ video: {
 
 Paths are relative to `public/`, without a leading slash. The site supplies the GitHub Pages repository prefix. Leave `video` out until the finished MP4 is present; the existing still remains a complete fallback. Keep the poster and footage descriptions consistent. The current player already supports the combined edit as one video; no playlist or player change is required.
 
-The active, visible chapter plays a muted loop without on-screen controls. On desktop, scrolling enlarges that same video element into the opposite panel, then fades it out when the next chapter enters. Playback position persists between the compact and expanded views. Mobile keeps its existing embedded-card playback. Other chapters pause. Videos load on demand, and the page pauses them when hidden. Reduced-motion and supported data-saving preferences keep still posters and defer video downloads while enabled; changing those preferences updates playback automatically. Reduced motion also switches between desktop layouts without the pull-out animation. Browser autoplay rejection or a missing/unsupported clip leaves the poster visible in either size. Without JavaScript, posters, text, footer credits and links remain readable in the original article layout. These behaviours account for browsers' [autoplay policies](https://developer.mozilla.org/en-US/docs/Web/Media/Guides/Autoplay).
+Desktop cards show only their still poster. The active, visible popout loads and plays a muted loop without on-screen controls, then fades out when the next chapter enters. Returning to the card pauses playback and restores the poster; reopening the popout resumes the same video element without downloading it again. Mobile keeps its existing embedded-card playback. Other chapters pause, and the page pauses videos when hidden. Reduced-motion and supported data-saving preferences keep still posters and defer video downloads while enabled; changing those preferences updates playback automatically in a playback view. Reduced motion also switches between desktop layouts without the pull-out animation. Browser autoplay rejection or a missing/unsupported clip leaves the poster visible in either size. Without JavaScript, posters, text, footer credits and links remain readable in the original article layout. These behaviours account for browsers' [autoplay policies](https://developer.mozilla.org/en-US/docs/Web/Media/Guides/Autoplay).
 
 After adding assets, run the build and the repository-subpath check described in the [README](../README.md#github-pages), then review each finished edit on a phone and in both desktop views. Check every shot, internal transition, poster, combined credit and loop join. Scroll forward and backward through the pull-out transition and check that playback continues smoothly and the next chapter stops the previous video. The export settings were checked with synthetic motion footage; editorial composites still need their own visual review.
