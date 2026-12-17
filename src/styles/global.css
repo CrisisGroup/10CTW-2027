@@ -100,7 +100,7 @@ h1 {
 .chapter-index ol { margin: 0 0 .9rem; padding-left: 1.6rem; }
 .chapter-index li { padding: 0; color: var(--muted); }
 .chapter-index li a { display: block; padding: .55rem .4rem; color: var(--ink); text-decoration: none; }
-.chapter-index li a:hover, .chapter-index li a[aria-current='step'] { color: var(--accent); background: #eeede9; }
+.chapter-index li a:hover, .chapter-index li a[aria-current='step'] { color: var(--accent); background: #eeede9; font-weight: bold; }
 .chapter-index__credits { display: block; padding-top: 1rem; border-top: 1px solid var(--line); }
 .map-panel { min-height: 0; padding: .5rem 1.5vw; display: flex; justify-content: center; align-items: center; }
 .world-map { width: 100%; height: 100%; max-width: 1700px; overflow: visible; }
@@ -147,13 +147,13 @@ h1 {
 .chapter-card--warm .chapter-card__eyebrow { color: #ffe2cb; }
 .chapter-card--warm .read-more { color: #fffefa; }
 .chapter-card--warm a:focus-visible { outline-color: white; }
-.credits { position: relative; width: 100%; padding: 3rem var(--gutter); background: #fff; }
-.credits__inner { width: min(720px, 100%); text-align: left; }
+.credits { position: relative; width: 100%; padding: 3rem var(--gutter); background: #fff; border-top: solid 1px #CCC; }
+.credits__inner { width: min(810px, 100%); text-align: left; }
 .credits__label { margin: 0 0 .75rem; opacity: .75; font-family: var(--condensed); font-size: .95rem; letter-spacing: .14em; text-transform: uppercase; }
 .credits__text { margin: 0; opacity: .85; font-family: var(--sans); font-size: 1.2rem; letter-spacing: .02rem; line-height: 1.6; }
 .credits__text strong { font-weight: 700; }
 .credits__spaced { margin-top: 1.5rem; }
-.credits__copyright { margin-top: 1.5rem; opacity: .85; font-family: var(--sans); font-size: 1.2rem; }
+.credits__copyright { margin-top: 1.5rem; opacity: .85; font-family: var(--sans); font-size: 1.2rem; color: #000; }
 .credits a { color: inherit; }
 
 /* Progressive enhancement: the ten real HTML cards remain a readable article
@@ -177,7 +177,7 @@ h1 {
   .enhanced .chapter-card .chapter-media { height: min(22svh, 220px); }
   .enhanced .chapter[data-phase='expanded'] .chapter-figure {
     position: fixed; left: var(--media-x, 1rem); top: var(--media-y, 20vh); width: var(--media-width, 45vw);
-    z-index: 1; border: 3px solid #fff; border-radius: 16px; overflow: hidden;
+    z-index: 1; border: 2px solid #fff; border-radius: 0 12px 12px 12px; overflow: hidden;
     background: #fff; box-shadow: 0 12px 40px #24292320;
   }
   .enhanced .chapter[data-phase='expanded'] .chapter-media { height: auto; max-height: none; aspect-ratio: 3 / 2; }
