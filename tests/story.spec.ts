@@ -208,7 +208,7 @@ test('intro and credits scroll normally, assets load and layout has no overflow'
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
   await page.locator('#credits').scrollIntoViewIfNeeded();
   await expect(page.locator('.credits__text').first()).toBeInViewport();
-  await expect(page.locator('.credits__text').first()).toContainText('Maps Interrupted Boggs eumorphic projection. Boundaries from Natural Earth and world-atlas.');
+  await expect(page.locator('.credits__text').first()).toContainText('Maps Boggs interrupted equal-area projection, which shows every country at its true relative size. Boundaries from Natural Earth and world-atlas.');
   await expect(page.locator('.credits__spaced')).toContainText('Visualisations by Claire Boccon-Gibod and Paul Franz.');
   await expect(page.locator('.credits__copyright')).toHaveText('All rights Crisis Group.');
   if (testInfo.project.name === 'desktop') await expect(page.locator('.chapter.is-active .chapter-card')).toBeHidden();

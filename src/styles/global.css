@@ -172,6 +172,10 @@ h1 {
   .enhanced .chapter-card:focus-visible { outline: 3px solid var(--accent); outline-offset: 4px; }
   .enhanced .chapter-card--warm:focus-visible { outline-color: white; }
   .enhanced[data-story-ready='true'] .chapter-card { transition: opacity var(--chapter-fade-in) ease-in-out; }
+  /* Keep the active card and its popout visible until the story exit fades out. */
+  .enhanced[data-story-ready='true'] .story[data-in-view='false'] .chapter.is-active .chapter-card {
+    transition: opacity var(--chapter-fade-out) ease-in-out, visibility var(--chapter-fade-out) linear;
+  }
   .enhanced .story[data-in-view='true'] .chapter.is-active .chapter-card { opacity: 1; visibility: visible; pointer-events: auto; }
   .enhanced .story[data-in-view='true'].is-changing-chapter .chapter.is-active .chapter-card { opacity: 0; pointer-events: none; transition-duration: var(--chapter-fade-out); }
   .enhanced .chapter-card .chapter-media { height: min(22svh, 220px); }

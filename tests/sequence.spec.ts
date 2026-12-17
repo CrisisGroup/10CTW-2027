@@ -122,6 +122,57 @@ test('pull-out reversals and a rapid next-chapter jump settle on the latest view
   await expect(page.locator('.chapter-beats:visible')).toHaveCount(0);
 });
 
+test('the final scene fades out before hiding at the footer and restores on reversal', async ({ page }, testInfo) => {
+  test.skip(testInfo.project.name !== 'desktop', 'Phone cards stay in the normal document flow.');
+  await page.emulateMedia({ reducedMotion: 'no-preference' });
+  await page.goto('/#taiwan-strait');
+  await expect(page.locator('html')).toHaveAttribute('data-story-ready', 'true');
+  await enterPhase(page, 'taiwan-strait', 'expanded');
+  const step = page.locator('#taiwan-strait');
+  const card = step.locator('.chapter-card');
+  const figure = step.locator('.chapter-figure');
+  await expect(step).not.toHaveClass(/is-moving-media/);
+  await expect(card).toHaveCSS('opacity', '1');
+
+  const midpoint = await card.evaluate(element => new Promise<{ opacity: number; visibility: string; mediaVisibility: string; pointerEvents: string }>((resolve, reject) => {
+    const timeout = setTimeout(() => reject(new Error('The final card did not start an opacity transition.')), 2000);
+    element.addEventListener('transitionrun', function capture(event) {
+      if (event.target !== element || (event as TransitionEvent).propertyName !== 'opacity') return;
+      element.removeEventListener('transitionrun', capture);
+      clearTimeout(timeout);
+      // Freeze the real browser transition halfway through its exit. Visibility
+      // must survive until opacity reaches zero, including the fixed popout.
+      for (const animation of element.getAnimations()) {
+        animation.pause();
+        animation.currentTime = Number(animation.effect!.getTiming().duration) / 2;
+      }
+      const style = getComputedStyle(element);
+      resolve({ opacity: Number(style.opacity), visibility: style.visibility, mediaVisibility: getComputedStyle(element.querySelector('.chapter-figure')!).visibility, pointerEvents: style.pointerEvents });
+    });
+    document.getElementById('credits')!.scrollIntoView({ behavior: 'instant' });
+  }));
+  expect(midpoint.opacity).toBeGreaterThan(0);
+  expect(midpoint.opacity).toBeLessThan(1);
+  expect(midpoint.visibility).toBe('visible');
+  expect(midpoint.mediaVisibility).toBe('visible');
+  expect(midpoint.pointerEvents).toBe('none');
+  await card.evaluate(element => element.getAnimations().forEach(animation => animation.play()));
+  await expect(card).toHaveCSS('opacity', '0');
+  await expect(card).toBeHidden();
+  await expect(figure).toBeHidden();
+  await enterPhase(page, 'taiwan-strait', 'expanded');
+  await expect(card).toHaveCSS('opacity', '1');
+  await expect(figure).toBeVisible();
+  await expect(page.locator('#map-marker')).toHaveAttribute('data-chapter-id', 'taiwan-strait');
+
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await page.locator('#credits').evaluate(footer => footer.scrollIntoView({ behavior: 'instant' }));
+  await expect(page.locator('.story')).toHaveAttribute('data-in-view', 'false');
+  await expect(card).toHaveCSS('opacity', '0');
+  await expect(card).toBeHidden();
+  expect(await card.evaluate(element => element.getAnimations().length)).toBe(0);
+});
+
 test('mobile keeps flowing cards with embedded media and no extra scroll stages', async ({ page }, testInfo) => {
   test.skip(testInfo.project.name !== 'phone', 'Checks the unchanged mobile layout.');
   await page.goto('/#ethiopia-eritrea');
