@@ -16,7 +16,6 @@ const asset = (path: string) => `${import.meta.env.BASE_URL.replace(/\/$/, '')}/
         <img src={asset(chapter.image.src)} alt={chapter.image.alt} width="1440" height="960" loading={index === 0 ? 'eager' : 'lazy'} decoding="async" />
         <video class="chapter-video" data-src={chapter.video ? asset(chapter.video.src) : undefined} data-poster={asset(chapter.image.src)} muted loop playsinline preload="none" width="1440" height="960" aria-hidden="true" tabindex="-1"></video>
         {chapter.video?.sample && <span class="media-sample-label">Sample video</span>}
-        <button class="media-toggle" type="button" aria-label={`Play video for ${chapter.title}`} data-title={chapter.title} hidden>Play video</button>
       </div>
       <figcaption hidden>{chapter.video?.credit || chapter.image.credit}</figcaption>
     </figure>

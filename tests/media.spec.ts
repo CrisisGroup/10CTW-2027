@@ -38,18 +38,14 @@ test('clips load only for active visible cards, loop silently and pause on exit'
   await expect(page.locator('html')).toHaveAttribute('data-story-ready', 'true');
   expect(requested).toEqual([]);
   await expect(page.locator('.chapter-video[src]')).toHaveCount(0);
+  await expect(page.locator('.chapter-media button')).toHaveCount(0);
   await enterChapter(page, 'ukraine');
   const first = page.locator('#ukraine .chapter-video');
   await expect.poll(() => first.evaluate((video: HTMLVideoElement) => !video.paused && video.readyState >= 2)).toBe(true);
   await expect(page.locator('#ukraine .chapter-media')).toHaveAttribute('data-playing', 'true');
-  expect(await first.evaluate((video: HTMLVideoElement) => ({ muted: video.muted, loop: video.loop, inline: video.playsInline, preload: video.preload })))
-    .toEqual({ muted: true, loop: true, inline: true, preload: 'none' });
+  expect(await first.evaluate((video: HTMLVideoElement) => ({ muted: video.muted, loop: video.loop, inline: video.playsInline, preload: video.preload, controls: video.controls })))
+    .toEqual({ muted: true, loop: true, inline: true, preload: 'none', controls: false });
   expect(requested.every((url) => url.endsWith('clip-0.mp4'))).toBe(true);
-  await page.locator('#ukraine .media-toggle').click();
-  await expect.poll(() => first.evaluate((video: HTMLVideoElement) => video.paused)).toBe(true);
-  await expect(page.locator('#ukraine .chapter-media')).toHaveAttribute('data-playing', 'false');
-  await page.locator('#ukraine .media-toggle').click();
-  await expect.poll(() => first.evaluate((video: HTMLVideoElement) => !video.paused)).toBe(true);
   await enterChapter(page, 'iran');
   const second = page.locator('#iran .chapter-video');
   await expect.poll(() => second.evaluate((video: HTMLVideoElement) => !video.paused)).toBe(true);
@@ -63,7 +59,7 @@ test('clips load only for active visible cards, loop silently and pause on exit'
   await expect.poll(() => second.evaluate((video: HTMLVideoElement) => video.paused)).toBe(true);
 });
 
-test('desktop video pulls out without restarting and preserves a manual pause', async ({ page }, testInfo) => {
+test('desktop video pulls out and returns without restarting or adding controls', async ({ page }, testInfo) => {
   test.skip(testInfo.project.name !== 'desktop', 'Mobile keeps the original embedded video.');
   const requested = await configureClips(page);
   await page.goto('/#ukraine');
@@ -90,30 +86,36 @@ test('desktop video pulls out without restarting and preserves a manual pause', 
   await page.screenshot({ path: '.qa/desktop-playing-expanded-video.png' });
   await changePhase('card');
   await expect(first).toHaveAttribute('data-test-pauses', '0');
-  await page.locator('#ukraine .media-toggle').click();
-  await expect.poll(() => first.evaluate((video: HTMLVideoElement) => video.paused)).toBe(true);
   await changePhase('expanded');
-  await expect.poll(() => first.evaluate((video: HTMLVideoElement) => video.paused)).toBe(true);
-  await expect(page.locator('#ukraine .media-toggle')).toHaveText('Play video');
-  await page.locator('#ukraine .media-toggle').click();
+  await expect(first).toHaveAttribute('data-test-pauses', '0');
+  await expect(first).toHaveAttribute('data-test-loads', '0');
+  await expect(page.locator('.chapter-media button')).toHaveCount(0);
   await expect.poll(() => first.evaluate((video: HTMLVideoElement) => !video.paused)).toBe(true);
   await enterChapter(page, 'iran');
   await expect(page.locator('#ukraine .chapter-figure')).toBeHidden();
   await expect.poll(() => first.evaluate((video: HTMLVideoElement) => video.paused)).toBe(true);
 });
 
-test('reduced motion starts with posters and allows a deliberate play choice', async ({ page }) => {
+test('reduced motion keeps posters and responds to preference changes', async ({ page }) => {
   await page.emulateMedia({ reducedMotion: 'reduce' });
   const requested = await configureClips(page);
   await page.goto('/#ukraine');
-  await expect(page.locator('#ukraine .media-toggle')).toBeVisible();
+  await expect(page.locator('html')).toHaveAttribute('data-story-ready', 'true');
+  await expect(page.locator('#ukraine .chapter-media > img')).toBeVisible();
+  await expect(page.locator('.chapter-media button')).toHaveCount(0);
   expect(requested).toEqual([]);
   await expect(page.locator('#ukraine .chapter-video')).not.toHaveAttribute('src');
-  await page.locator('#ukraine .media-toggle').click();
-  await expect.poll(() => page.locator('#ukraine .chapter-video').evaluate((video: HTMLVideoElement) => !video.paused)).toBe(true);
   await enterChapter(page, 'iran');
   await expect(page.locator('#iran .chapter-video')).not.toHaveAttribute('src');
-  expect(requested.every((url) => url.endsWith('clip-0.mp4'))).toBe(true);
+  expect(requested).toEqual([]);
+  await page.emulateMedia({ reducedMotion: 'no-preference' });
+  await expect.poll(() => page.locator('#iran .chapter-video').evaluate((video: HTMLVideoElement) => !video.paused)).toBe(true);
+  expect(requested.every((url) => url.endsWith('clip-1.mp4'))).toBe(true);
+  await expect(page.locator('#ukraine .chapter-video')).not.toHaveAttribute('src');
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await expect.poll(() => page.locator('#iran .chapter-video').evaluate((video: HTMLVideoElement) => video.paused)).toBe(true);
+  await expect(page.locator('#iran .chapter-media')).toHaveAttribute('data-playing', 'false');
+  await expect(page.locator('#iran .chapter-media > img')).toBeVisible();
 });
 
 test('data-saving preferences defer video downloads', async ({ page }) => {
@@ -124,27 +126,32 @@ test('data-saving preferences defer video downloads', async ({ page }) => {
   });
   const requested = await configureClips(page);
   await page.goto('/#ukraine');
-  await expect(page.locator('#ukraine .media-toggle')).toBeVisible();
+  await expect(page.locator('html')).toHaveAttribute('data-story-ready', 'true');
+  await expect(page.locator('#ukraine .chapter-media > img')).toBeVisible();
   expect(requested).toEqual([]);
   await expect(page.locator('.chapter-video[src]')).toHaveCount(0);
 });
 
-test('a rejected autoplay request leaves a working poster and play button', async ({ page }) => {
+test('a rejected autoplay request preserves the poster without controls', async ({ page }) => {
   await page.addInitScript(() => {
-    HTMLMediaElement.prototype.play = () => Promise.reject(new DOMException('Test autoplay policy', 'NotAllowedError'));
+    HTMLMediaElement.prototype.play = function () {
+      this.dataset.autoplayAttempted = 'true';
+      return Promise.reject(new DOMException('Test autoplay policy', 'NotAllowedError'));
+    };
   });
   await configureClips(page);
   await page.goto('/#ukraine');
-  await expect(page.locator('#ukraine .media-toggle')).toHaveText('Play video');
+  await expect(page.locator('html')).toHaveAttribute('data-story-ready', 'true');
+  await expect(page.locator('#ukraine .chapter-video')).toHaveAttribute('data-autoplay-attempted', 'true');
+  await expect(page.locator('.chapter-media button')).toHaveCount(0);
   await expect(page.locator('#ukraine .chapter-media')).toHaveAttribute('data-playing', 'false');
   await expect(page.locator('#ukraine .chapter-media > img')).toBeVisible();
 });
 
-test('missing clips preserve the poster and hide the unavailable video control', async ({ page }) => {
+test('missing clips preserve the poster', async ({ page }) => {
   const requested = await configureClips(page, true);
   await page.goto('/#ukraine');
   await expect.poll(() => requested.length).toBeGreaterThan(0);
-  await expect(page.locator('#ukraine .media-toggle')).toBeHidden();
   await expect(page.locator('#ukraine .chapter-media')).toHaveAttribute('data-playing', 'false');
   await expect(page.locator('#ukraine .chapter-media > img')).toBeVisible();
 });
@@ -155,7 +162,7 @@ test('without JavaScript the configured video cards still show posters and load 
   const requested = await configureClips(page);
   await page.goto(`${testInfo.project.use.baseURL}/#ukraine`);
   await expect(page.locator('#ukraine .chapter-media > img')).toBeVisible();
-  await expect(page.locator('#ukraine .media-toggle')).toBeHidden();
+  await expect(page.locator('.chapter-media button')).toHaveCount(0);
   await expect(page.locator('.chapter-video[src]')).toHaveCount(0);
   expect(requested).toEqual([]);
   await context.close();

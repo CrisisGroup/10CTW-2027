@@ -8,7 +8,7 @@ export const prerender = true;
 export const GET: APIRoute = () => new Response(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${MAP_WIDTH} ${MAP_HEIGHT}">
   <defs><clipPath id="background-map-clip"><path d="${basemap.sphere}"/></clipPath></defs>
   <path fill="none" stroke="#c9c7c0" stroke-width="14.4" stroke-linejoin="round" vector-effect="non-scaling-stroke" d="${basemap.sphere}"/>
-  <path fill="none" stroke="#edece8" stroke-width="12" stroke-linejoin="round" vector-effect="non-scaling-stroke" d="${basemap.sphere}"/>
+  <path fill="none" stroke="#f3f3f1" stroke-width="12" stroke-linejoin="round" vector-effect="non-scaling-stroke" d="${basemap.sphere}"/>
   <path fill="#fafbf9" d="${basemap.sphere}"/>
   <g clip-path="url(#background-map-clip)">
     <g fill="#f0f0ec">${basemap.countries.map((country) => `<path d="${country.d}"/>`).join('')}</g>
