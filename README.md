@@ -48,6 +48,8 @@ Both maps retain the existing gray sphere outline, with an additional `#c9c7c0` 
 
 The expanded video has 16-pixel rounded corners and a 3-pixel white border. Its screen inset grows from 16 to 80 pixels when both viewport width and height allow it, keeping tighter spacing in smaller windows.
 
+The expanded frame is vertically centered in the viewport, with its size reduced on short windows to clear the toolbar. Horizontally it is centered in the free space opposite the card, between the screen inset and the nearer edge of the card or dot clearance area. This keeps the dot visible while balancing the space around smaller video frames.
+
 Without JavaScript, the pre-rendered map and all ten HTML chapter cards, images and links remain available. The first country is highlighted on the static map. Print styles show all chapters.
 
 ## Editorial assets still needed

@@ -76,23 +76,27 @@ function initializeStory() {
       };
       const cardBox = card.getBoundingClientRect();
       const onLeft = cardBox.x + cardBox.width / 2 > innerWidth / 2;
-      const availableWidth = onLeft
-        ? Math.min(cardBox.left - 24, projected.x - clearance) - mediaBounds.left
-        : mediaBounds.right - Math.max(cardBox.right + 24, projected.x + clearance);
+      const lane = onLeft
+        ? { left: mediaBounds.left, right: Math.min(cardBox.left - 24, projected.x - clearance) }
+        : { left: Math.max(cardBox.right + 24, projected.x + clearance), right: mediaBounds.right };
+      const availableWidth = lane.right - lane.left;
+      const centerY = innerHeight / 2;
+      // Fit symmetrically around the viewport midpoint so the frame remains
+      // vertically centered while clearing the toolbar and screen margins.
+      const availableHeight = 2 * Math.min(centerY - mediaBounds.top, mediaBounds.bottom - centerY);
       let width = Math.min(720, Math.max(120, availableWidth));
       figure.style.setProperty('--media-width', `${width}px`);
       // Measure the complete frame, including its border and wrapping credit.
       // Reducing the picture width preserves 3:2 without cropping the footage.
       for (let pass = 0; pass < 3; pass++) {
-        const excess = figure.getBoundingClientRect().height - (mediaBounds.bottom - mediaBounds.top);
+        const excess = figure.getBoundingClientRect().height - availableHeight;
         if (excess <= .1) break;
         width = Math.max(120, width - excess * 1.5);
         figure.style.setProperty('--media-width', `${width}px`);
       }
       const height = figure.getBoundingClientRect().height;
-      const y = Math.max(mediaBounds.top, Math.min(cardBox.y + cardBox.height / 2 - height / 2, mediaBounds.bottom - height));
-      figure.style.setProperty('--media-x', `${onLeft ? mediaBounds.left : mediaBounds.right - width}px`);
-      figure.style.setProperty('--media-y', `${y}px`);
+      figure.style.setProperty('--media-x', `${lane.left + (availableWidth - width) / 2}px`);
+      figure.style.setProperty('--media-y', `${centerY - height / 2}px`);
       steps[chapterIndex].dataset.mediaSide = onLeft ? 'left' : 'right';
     }
     // Oversized editorial copy remains reachable by keyboard on short screens.

@@ -32,6 +32,18 @@ async function expectSceneFits(page: Page, id: string) {
     if (layout.side === 'left') expect(layout.media.right).toBeLessThanOrEqual(layout.card.left - 20);
     else expect(layout.media.left).toBeGreaterThanOrEqual(layout.card.right + 20);
     expect(layout.media.width).toBeLessThanOrEqual(721);
+    expect(Math.abs(layout.media.top + layout.media.height / 2 - page.viewportSize()!.height / 2)).toBeLessThan(.75);
+    if (page.viewportSize()!.width === 1920) {
+      // The roomy desktop uses the maximum 80px inset; a shallow window
+      // retains the minimum 16px. Remaining space should balance on both sides.
+      const inset = page.viewportSize()!.height === 1080 ? 80 : 16;
+      const outerSpace = layout.side === 'left'
+        ? layout.media.left - inset : 1920 - inset - layout.media.right;
+      const innerSpace = layout.side === 'left'
+        ? Math.min(layout.card.left - 24, layout.dot.left - 6) - layout.media.right
+        : layout.media.left - Math.max(layout.card.right + 24, layout.dot.right + 6);
+      expect(Math.abs(outerSpace - innerSpace)).toBeLessThan(.75);
+    }
     if (page.viewportSize()!.width >= 1440 && page.viewportSize()!.height >= 900) {
       expect(layout.media.left).toBeGreaterThanOrEqual(48);
       expect(layout.media.right).toBeLessThanOrEqual(page.viewportSize()!.width - 48);
