@@ -28,7 +28,9 @@ All ten ordered chapters live in `src/data/chapters.ts`. Each has the requested 
 
 The intro and final credits are in `src/pages/index.astro`; the chapter component is `src/components/ChapterCard.astro`; the design is in `src/styles/global.css`. Crisis Group’s workspace restriction on middle dots applies.
 
-The hero retains its original left-aligned heading, standfirst and responsive layout. The logo uses the same `--logo-gap` for its top and right offsets, ranging from 12px to 64px. Its original space is retained by `.hero__logo-slot`, so logo positioning does not change the text margins, wrapping or vertical spacing.
+The hero keeps its left-aligned heading and standfirst. The standfirst's maximum width scales with `--hero-title-size` between 31rem and 46rem, extending slightly beyond the headline on desktop and tablets while fitting the available width on phones. The logo uses the same `--logo-gap` for its top and right offsets, ranging from 12px to 64px. Its original space is retained by `.hero__logo-slot`, so logo positioning does not change the text margins, wrapping or vertical spacing.
+
+The story toolbar keeps the year visible at every width. Its title scales down on narrow screens and can wrap when text is enlarged. At 860px and below, the chapter menu shows only the hamburger icon with a 44px target; its accessible name remains “Conflicts to Watch”. The chapter count and menu do not shrink out of view.
 
 The page and sticky map backgrounds use a light `#f3f3f1` base with the supplied paper texture by Olga Thelavart (Unsplash, original filename `olga-thelavart-vS3idIiYxX0-unsplash.jpg`). The optimised 2000 × 2800 WebP is in `src/assets/paper-texture.webp` (about 311 KB). CSS luminosity blending replaces the photograph's colour tint with the neutral base, and a 75% white wash reduces the texture to a faint detail. The texture is static, works without JavaScript and is omitted from print backgrounds. It stays behind text, cards and media. Vite emits the asset with the configured deployment base path.
 

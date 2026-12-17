@@ -9,7 +9,7 @@ const asset = (path: string) => `${import.meta.env.BASE_URL.replace(/\/$/, '')}/
     <div class="chapter-card__copy">
       <!-- <p class="chapter-card__eyebrow">Chapter {String(index + 1).padStart(2, '0')} / 10</p> -->
       <h2 id={`${chapter.id}-title`}>{chapter.title}</h2>
-      <p class="chapter-card__summary">{chapter.summary}{' '}<a class="read-more" href={chapter.readMoreUrl} aria-label={`Read more about ${chapter.title}`}>Read more →</a></p>
+      <p class="chapter-card__summary">{chapter.summary}{' '}<a class:list={['read-more', { 'read-more--warm': index % 2 === 1 }]} href={chapter.readMoreUrl} aria-label={`Read more about ${chapter.title}`}>Read more →</a></p>
     </div>
     <figure class="chapter-figure">
       <div class="chapter-media" data-playing="false">
