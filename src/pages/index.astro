@@ -27,7 +27,7 @@ const asset = (path: string) => `${import.meta.env.BASE_URL.replace(/\/$/, '')}/
       </div>
       <div class="hero__copy hero__content">
         <div class="hero__heading">
-          <h1 class="hero__title">10 Conflicts<br />to Watch</h1>
+          <h1 class="hero__title">10 Conflicts<br />to Watch in 2027</h1>
           <div class="hero__logo-slot">
             <a class="brand hero__logo" href="https://www.crisisgroup.org/" aria-label="International Crisis Group home">
               <img src={asset('images/wireframe-48.jpeg')} alt="International Crisis Group" width="709" height="709" />
@@ -54,12 +54,12 @@ risks, but potentially also opportunities.</p>
       <section class="story" id="story" aria-label="Ten conflict chapters">
         <div class="map-stage">
           <div class="story-toolbar">
-            <a href="#top" class="story-wordmark">10 Conflicts to Watch <span>2027</span></a>
+            <a href="#top" class="story-wordmark">10 Conflicts to Watch in <span>2027</span></a>
             <p class="story-progress"><span id="chapter-count">01</span> <span class="muted">/ 10</span></p>
             <details class="chapter-index">
-              <summary>Chapters <span class="menu-lines" aria-hidden="true"></span></summary>
+              <summary>Conflicts <span class="menu-lines" aria-hidden="true"></span></summary>
               <nav aria-label="Choose a chapter">
-                <ol>{chapters.map((chapter) => <li><a href={`#${chapter.id}`}>{chapter.title}</a></li>)}</ol>
+                <ul>{chapters.map((chapter) => <li><a href={`#${chapter.id}`}>{chapter.title}</a></li>)}</ul>
                 <a class="chapter-index__credits" href="#credits">Credits and sources</a>
               </nav>
             </details>

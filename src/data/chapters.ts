@@ -10,8 +10,8 @@ export interface Chapter {
   video?: { src: string; credit: string; sample?: boolean };
 }
 
-// Final chapter order and titles supplied by editorial. Summaries,
-// article links and media await 2027 editorial sign-off.
+// Final chapter order and titles supplied by editorial. Summaries use supplied
+// copy where available; remaining copy, links and media await sign-off.
 // IDs are zero-padded ISO 3166-1 numeric IDs in world-atlas@2.0.2.
 // Coordinates are spherical country centroids from d3.geoCentroid applied to
 // the matching world-atlas@2.0.2 geometry, rounded to eight decimal places.
@@ -38,14 +38,14 @@ export const chapters: Chapter[] = [
   },
   {
     id: 'sudan', title: 'Sudan', countryId: '729', coordinates: [29.83062275, 15.97161477],
-    summary: 'Placeholder: the human cost of war in Sudan, the prospects for diplomacy, and the choices facing regional and international powers. The approved 2027 assessment will appear here.',
+    summary: 'Sudan’s war will enter its fifth year in April.',
     readMoreUrl: 'https://www.crisisgroup.org/africa/horn-africa/sudan',
     image: { src: 'images/sudan-poster.jpg', alt: 'A plume of smoke rises above a low-rise city.', credit: posterCredit },
     video: { src: 'videos/sudan_1.mp4', credit: footageCredit },
   },
   {
     id: 'ethiopia-eritrea', title: 'Ethiopia-Eritrea', countryId: '231', coordinates: [39.55980523, 8.645912],
-    summary: 'Placeholder: Ethiopia-Eritrea relations, regional security, and options for diplomacy. The approved 2027 assessment will appear here.',
+    summary: 'Ethiopia and Eritrea stepped back from the brink of war last October, with Ethiopian Prime Minister Abiy Ahmed opting not to respond when Eritrean President Isaias Afwerki deployed soldiers in Ethiopia’s northern Tigray region.',
     readMoreUrl: 'https://www.crisisgroup.org/africa/horn-africa/ethiopia',
     image: { src: 'images/ethiopia-eritrea-poster.jpg', alt: 'Several armed people walk along a road toward rocky hills.', credit: posterCredit },
     video: { src: 'videos/ethiopia-eritrea_1.mp4', credit: footageCredit },
@@ -59,14 +59,14 @@ export const chapters: Chapter[] = [
   },
   {
     id: 'haiti', title: 'Haiti', countryId: '332', coordinates: [-72.65906041, 18.9002618],
-    summary: 'Placeholder: insecurity in Haiti, the protection of civilians, and the challenge of rebuilding a political process. The approved 2027 assessment will appear here.',
+    summary: 'The sudden arrival of thousands of troops from El Salvador to Haiti in mid-October has, in some ways, energized the fight against gangs that have held much of Haiti hostage for years.',
     readMoreUrl: 'https://www.crisisgroup.org/latin-america-caribbean/haiti',
     image: { src: 'images/haiti-poster.jpg', alt: 'A white police vehicle in front of people gathered along a street.', credit: posterCredit },
     video: { src: 'videos/haiti_1.mp4', credit: footageCredit },
   },
   {
     id: 'afghanistan-pakistan', title: 'Afghanistan-Pakistan', countryId: '004', coordinates: [66.00378286, 33.84034881],
-    summary: 'Placeholder: tensions along the Afghanistan-Pakistan border, cross-border insecurity, and the livelihoods tied to this frontier. The approved 2027 assessment will appear here.',
+    summary: 'This past year, Pakistan and Afghanistan have exchanged cross-border fire several times.',
     readMoreUrl: 'https://www.crisisgroup.org/asia/south-asia/afghanistan',
     image: { src: 'images/afghanistan-pakistan-poster.jpg', alt: 'A car travels along a winding mountain road.', credit: posterCredit },
     video: { src: 'videos/Afgh-Pakistan_1.mp4', credit: footageCredit },
@@ -79,14 +79,14 @@ export const chapters: Chapter[] = [
   },
   {
     id: 'syria', title: 'Syria-Israel', countryId: '760', coordinates: [38.52344399, 35.00851139],
-    summary: 'Placeholder: Syria-Israel relations, regional security, and options for de-escalation. The approved 2027 assessment will appear here.',
+    summary: 'Last January, Syria’s new government signed a deal with the Kurdish-led Syrian Democratic Forces (SDF) in the country’s northeast, starting the group’s integration into the state.',
     readMoreUrl: 'https://www.crisisgroup.org/middle-east-north-africa/east-mediterranean-mena/syria',
     image: { src: 'images/syria-poster.jpg', alt: 'People sit in the back of a pickup truck on a road through dry terrain.', credit: posterCredit },
     video: { src: 'videos/syria_1.mp4', credit: footageCredit },
   },
   {
     id: 'taiwan-strait', title: 'Taiwan', countryId: '158', coordinates: [120.97155367, 23.7390204],
-    summary: 'Placeholder: tensions across the Taiwan Strait, the danger of miscalculation at sea, and opportunities to keep channels of communication open. The approved 2027 assessment will appear here.',
+    summary: 'Since 2021, U.S. officials have been citing intelligence that Chinese President Xi Jinping has set 2027 as the year by which China’s military should be ready to seize Taiwan. But invading or blockading the island would be an enormous gamble.',
     readMoreUrl: 'https://www.crisisgroup.org/asia/north-east-asia/taiwan-strait-china',
     image: { src: 'images/wireframe-40.jpeg', alt: 'Naval vessels sail across open water beneath aircraft and a cloudy sky.', credit: photoCredit },
   },

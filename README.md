@@ -58,9 +58,9 @@ Without JavaScript, the pre-rendered map and all ten HTML chapter cards, images 
 
 ## Editorial assets still needed
 
-Chapter summaries use placeholder copy while editorial approval is pending. The supplied wireframe contains nine photo cards, each labelled “Sudan” with the same unrelated Ukraine paragraph. It does not establish an approved chapter list or usable chapter summaries.
+Sudan, Ethiopia-Eritrea, Haiti, Afghanistan-Pakistan and Syria-Israel use the first sentence of each supplied longer entry as their chapter summary. Taiwan uses its separately supplied two-sentence summary. Ukraine and European security, Iran, Gulf and Yemen, Democratic Republic of the Congo and Israel-Palestine still use labelled placeholder summaries pending their editorial copy.
 
-- Chapter order and display titles are final as supplied by editorial. Summaries still need 2027 editorial approval. Map locations use the highlighted countries' geographic centroids.
+- Chapter order and display titles are final as supplied by editorial. Six summaries use supplied copy; the other four still need editorial copy. Map locations use the highlighted countries' geographic centroids.
 - Introductory copy should be reviewed for the 2027 edition.
 - “Read more →” links are existing-topic destinations, pending the final ten full-article URLs.
 - Eight supplied 1440 × 960 posters are wired to their matching videos. Alt text describes visible content without asserting unverified dates or locations. Original captions, approved poster descriptions and individual image/footage credits are still pending; the new assets' credit fields say so explicitly.

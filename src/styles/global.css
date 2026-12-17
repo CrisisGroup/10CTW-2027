@@ -97,8 +97,9 @@ h1 {
 .chapter-index summary::-webkit-details-marker { display: none; }
 .menu-lines { width: 16px; height: 8px; border-block: 1px solid currentColor; }
 .chapter-index nav { position: absolute; z-index: 15; right: 0; top: calc(100% + 1.4rem); width: min(360px, 86vw); max-height: 70svh; overflow-y: auto; background: #fcfcfa; padding: 1rem 1.25rem 1.25rem; box-shadow: 0 4px 25px #24292320; border: 1px solid var(--line); }
-.chapter-index ol { margin: 0 0 .9rem; padding-left: 1.6rem; }
+.chapter-index ul { margin: 0 0 .9rem; padding-left: 1.6rem; list-style-type: square; }
 .chapter-index li { padding: 0; color: var(--muted); }
+.chapter-index li::marker { color: var(--accent); }
 .chapter-index li a { display: block; padding: .55rem .4rem; color: var(--ink); text-decoration: none; }
 .chapter-index li a:hover, .chapter-index li a[aria-current='step'] { color: var(--accent); background: #eeede9; font-weight: bold; }
 .chapter-index__credits { display: block; padding-top: 1rem; border-top: 1px solid var(--line); }
