@@ -7,7 +7,7 @@ const marker = locatePoint(first.coordinates);
 ---
 <svg class="world-map" id="world-map" data-projection="interrupted-boggs" viewBox={`0 0 ${MAP_WIDTH} ${MAP_HEIGHT}`} role="img" aria-labelledby="map-title map-description">
   <title id="map-title">Ten conflicts, one world</title>
-  <desc id="map-description">A fixed interrupted Boggs world map. The shaded country and one rust-coloured dot follow the chapter being read. Each dot marks the geographic centroid of the highlighted country.</desc>
+  <desc id="map-description">A fixed interrupted Boggs world map. The shaded country and one rust-coloured dot follow the chapter being read. Each dot marks the geographic centroid of the highlighted country. The Morocco–Western Sahara dividing line is dashed.</desc>
   <defs><clipPath id="story-map-clip"><path d={basemap.sphere} /></clipPath></defs>
   <g class="map-world">
     <path class="map-rim-outer" d={basemap.sphere} />
@@ -21,6 +21,7 @@ const marker = locatePoint(first.coordinates);
       ))}
       <path class="map-graticule" d={basemap.graticule} />
       <path class="map-borders" d={basemap.borders} />
+      <path class="map-disputed-borders" d={basemap.disputedBorders} />
       <path class="map-coastlines" d={basemap.coastlines} />
     </g>
     <path class="map-rim" d={basemap.sphere} />

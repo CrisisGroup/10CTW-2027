@@ -2,7 +2,7 @@ import { test, expect } from '@playwright/test';
 import { geoCentroid, geoPath } from 'd3-geo';
 import { MAP_HEIGHT, MAP_WIDTH, locatePoint, projection } from '../src/lib/geo';
 import { chapters } from '../src/data/chapters';
-import { basemap, borders, coastlines, countries } from '../src/lib/basemap';
+import { basemap, borders, coastlines, countries, disputedBorders } from '../src/lib/basemap';
 
 test('all chapter countries and locations appear on the interrupted Boggs map', () => {
   expect(new Set(chapters.map((chapter) => chapter.id)).size).toBe(10);
@@ -89,4 +89,35 @@ test('island coastlines are separate from shared national borders', () => {
   expect(malaysia.some((point) => coastalPoints.has(point) && !borderPoints.has(point))).toBe(true);
   expect(malaysia.some((point) => borderPoints.has(point) && !coastalPoints.has(point))).toBe(true);
   expect(basemap.coastlines.length > 0 && basemap.borders.length > 0).toBe(true);
+});
+
+test('only the Morocco–Western Sahara divider moves from solid to dashed borders', () => {
+  function segments(lines: number[][][]) {
+    return new Set(lines.flatMap(line => line.slice(1).map((point, index) =>
+      [line[index].join(','), point.join(',')].sort().join('|'))));
+  }
+  function countrySegments(id: string) {
+    const geometry = countries.features.find(country => String(country.id).padStart(3, '0') === id)!.geometry;
+    if (geometry.type === 'Polygon') return segments(geometry.coordinates);
+    if (geometry.type === 'MultiPolygon') return segments(geometry.coordinates.flat());
+    throw new Error('Expected country polygon');
+  }
+  const westernSahara = countrySegments('732');
+  const morocco = countrySegments('504');
+  const expectedDivider = new Set([...westernSahara].filter(segment => morocco.has(segment)));
+  const dashed = segments(disputedBorders.coordinates);
+  const solid = segments(borders.coordinates);
+  const coastal = segments(coastlines.coordinates);
+  expect(expectedDivider.size).toBeGreaterThan(0);
+  expect(dashed).toEqual(expectedDivider);
+  for (const segment of dashed) {
+    expect(solid.has(segment)).toBe(false);
+    expect(coastal.has(segment)).toBe(false);
+  }
+  for (const neighbour of ['012', '478']) { // Algeria and Mauritania remain solid.
+    const shared = [...countrySegments(neighbour)].filter(segment => westernSahara.has(segment));
+    expect(shared.length).toBeGreaterThan(0);
+    expect(shared.every(segment => solid.has(segment))).toBe(true);
+  }
+  expect(basemap.disputedBorders).toBe(geoPath(projection)(disputedBorders));
 });

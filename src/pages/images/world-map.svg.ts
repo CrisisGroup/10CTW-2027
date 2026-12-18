@@ -15,6 +15,7 @@ export const GET: APIRoute = () => new Response(`<svg xmlns="http://www.w3.org/2
     <g fill="none" stroke-linejoin="round">
       <path stroke="#b6b9b1" stroke-width=".5" opacity=".35" d="${basemap.graticule}"/>
       <path stroke="#b6b9b1" stroke-width=".8" d="${basemap.borders}"/>
+      <path stroke="#b6b9b1" stroke-width=".8" stroke-dasharray="3 2" d="${basemap.disputedBorders}"/>
       <path stroke="#bd4f34" stroke-width=".8" d="${basemap.coastlines}"/>
     </g>
   </g>

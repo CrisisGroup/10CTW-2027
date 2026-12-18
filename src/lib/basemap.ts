@@ -13,7 +13,13 @@ export const coastlines = mesh(topology, topology.objects.countries, (a, b) => a
 // Somaliland has no country ID in this dataset, so identify it by source name.
 const somalia = world.objects.countries.geometries.find((country) => country.id === '706');
 const somaliland = world.objects.countries.geometries.find((country) => country.properties.name === 'Somaliland');
+// Draw the Morocco/Western Sahara divider separately so it can be dashed.
+function isWesternSaharaBorder(a: { id?: string | number }, b: { id?: string | number }) {
+  return (a.id === '504' && b.id === '732') || (a.id === '732' && b.id === '504');
+}
+export const disputedBorders = mesh(topology, topology.objects.countries, isWesternSaharaBorder);
 export const borders = mesh(topology, topology.objects.countries, (a, b) => a !== b
+  && !isWesternSaharaBorder(a, b)
   && !(a === somalia && b === somaliland)
   && !(a === somaliland && b === somalia));
 
@@ -24,6 +30,7 @@ export const basemap = {
   graticule: path(geoGraticule10())!,
   coastlines: path(coastlines)!,
   borders: path(borders)!,
+  disputedBorders: path(disputedBorders)!,
   countries: countries.features.flatMap((country) => {
     const d = path(country);
     return d ? [{ id: String(country.id).padStart(3, '0'), name: country.properties.name, d }] : [];
