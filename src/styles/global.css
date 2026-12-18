@@ -156,7 +156,7 @@ h1 {
 .credits__text { margin: 0; opacity: .85; font-family: var(--sans); font-size: 1rem; letter-spacing: .02rem; line-height: 1.6; }
 .credits__text strong { font-weight: 700; }
 .credits__spaced { margin-top: 1.5rem; }
-.credits__copyright { margin-top: 1.5rem; opacity: .85; font-family: var(--sans); font-size: 1.2rem; font-weight: 900; color: #000; }
+.credits__copyright { margin-top: 1.5rem; opacity: .85; font-family: var(--sans); font-size: 1rem; font-weight: 600; color: #000; }
 .credits a { color: inherit; }
 
 /* Progressive enhancement: the ten real HTML cards remain a readable article
@@ -197,8 +197,8 @@ h1 {
   .hero__heading { gap: 1rem; }
   .hero__map { --basemap-opacity: .15; top: 55%; width: 130%; max-width: none; }
   .hero__standfirst { font-size: clamp(1.25rem, 3.5vw, 1.6rem); }
-  .hero__bottomline { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); font-size: .8125rem; gap: .75rem; }
-  .hero__flourish { grid-column: 1 / -1; grid-row: 1; }
+  .hero__bottomline { display: block; font-size: .8125rem; }
+  .hero__bottomline .begin-link, .hero__bottomline .hero__identity { display: none; }
   .story-toolbar { padding: .65rem 1.25rem; gap: clamp(8px, 2vw, 16px); font-size: .8125rem; }
   .story-wordmark { font-size: clamp(.875rem, 2.4vw, 1.125rem); column-gap: .5rem; }
   .story-toolbar summary { justify-content: center; min-width: 44px; min-height: 44px; }
